@@ -5,10 +5,14 @@ import { getState } from "../../helpers/state/history.js";
 const $share = $("#share-button"), $copied = $("#share-copied-tooltip");
 let hideCopiedTooltipTimeout;
 
+const joinList = (function (names) {
+    return names.some(name => name.includes(",")) ? `${names.join("|")}|` : names.join(",");
+});
+
 $share.addEventListener("click", async () => {
     const state = getState(), url = new URL(`${location.origin}${location.pathname}`);
 
-    if ("users" in state) url.searchParams.set("users", state.users.join(","));
+    if ("users" in state) url.searchParams.set("users", joinList(state.users));
     if ("projects" in state) url.searchParams.set("projects", state.projects.join(","));
     if ("tab" in state) url.searchParams.set("tab", state.tab);
     if ("data" in state) url.searchParams.set("data", state.data);

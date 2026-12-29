@@ -2,12 +2,13 @@ import { $create } from "../../../helpers/dom/dom.js";
 
 import Text from "/vendor/text.js";
 import { Time } from "../../../helpers/util/time.js";
-import { glide, isStill } from "../../../helpers/dom/motion.js";
+import { isStill } from "../../../helpers/dom/motion.js";
 import { getMemory, saveData } from "../../../helpers/state/view.js";
 import { hidden } from "../../../helpers/report/accounts.js";
 
 import { getTimeline } from "./data.js";
 import { timelineEntry, timelineGap } from "./entry.js";
+import { createWheel } from "./wheel.js";
 
 const DAY = Time.days(1), LONG_GAP = Time.minutes(30), SETTLE_DELAY = 140, ANCHOR_OFFSET = 24, REACH = 2;
 const HEADER_HEIGHT = 2.5, ENTRY_HEIGHT = 3.25, GAP_HEIGHT = 1.1, SKIPPED_HEIGHT = 2;
@@ -96,30 +97,6 @@ export const renderTimeline = (async function ($content, data, requested, isRefr
         loaded = next;
     });
 
-    const $$buttons = new Map();
-    const drawNavigation = (function () {
-        const visible = new Set();
-        addRange(visible, selected - REACH, selected + REACH);
-        glide($nav, () => {
-            for (const i of visible) {
-                const { label } = days[i];
-                let $button = $$buttons.get(i);
-                if (!$button)
-                    $$buttons.set(i, $button = $create("button", { type: "button", "aria-label": `Show ${label}`, dataset: { key: i } }, label, [ [ "click", () => goTo(i) ] ]));
-
-                $button.className = `edit-timeline-date-button position-${i - selected + REACH}`;
-                $button.setAttribute("aria-current", i === selected ? "date" : "false");
-                $nav.append($button);
-            }
-
-            for (const [ i, $button ] of $$buttons) {
-                if (visible.has(i)) continue;
-                $button.remove();
-                $$buttons.delete(i);
-            }
-        }, { ghosts: false });
-    });
-
     const remember = (function () { memory.shift = $content.scrollTop - getTop() - days[selected].offset; });
     const follow = (function () {
         const i = findAt($content.scrollTop + ANCHOR_OFFSET - getTop());
@@ -127,7 +104,7 @@ export const renderTimeline = (async function ($content, data, requested, isRefr
         selected = i;
         save();
         drawDays();
-        drawNavigation();
+        turnTo(i);
     });
     const settle = (function () {
         clearTimeout(settling);
@@ -140,6 +117,10 @@ export const renderTimeline = (async function ($content, data, requested, isRefr
     });
     const goTo = (function (i) {
         if (i < 0 || i >= len) return;
+        selected = i;
+        save();
+        drawDays();
+        turnTo(i);
         $content.scrollTo({ top: getTop() + days[i].offset, behavior: isStill() ? "auto" : "smooth" });
         settle();
     });
@@ -150,19 +131,7 @@ export const renderTimeline = (async function ($content, data, requested, isRefr
         $tail.style.height = `${Math.max(0, $content.clientHeight - end + offset)}px`;
     });
 
-    const $nav = $create("nav", { className: "edit-timeline-navigation", "aria-label": "Choose a date" }, [ ], [
-        [ "wheel", (_, evt) => {
-            if (evt.deltaY === 0) return;
-            evt.preventDefault();
-            if (settling === null) goTo(selected + Math.sign(evt.deltaY));
-        }, { passive: false } ],
-        [ "keydown", (_, evt) => {
-            if (evt.key !== "ArrowUp" && evt.key !== "ArrowDown") return;
-            evt.preventDefault();
-            goTo(selected + (evt.key === "ArrowDown" ? 1 : -1));
-        } ]
-    ]);
-
+    const { $nav, turnTo } = createWheel(days.map(day => day.label), goTo);
     const $page = $create("section", { className: "edit-timeline-page", tabIndex: 0, "aria-label": "User activity timeline" }, [
         $create("div", { className: "edit-timeline-days", "aria-label": "Activity by date" }, [ ...$$sections, $tail ]),
         $nav
@@ -172,7 +141,7 @@ export const renderTimeline = (async function ($content, data, requested, isRefr
         $content.scrollTop = getTop() + offset + (isRefresh ? Math.min(memory.shift ?? 0, end - offset) : 0);
         remember();
         drawDays();
-        drawNavigation();
+        turnTo(selected, true);
 
         const controller = new AbortController(), options = { passive: true, signal: controller.signal };
         $content.addEventListener("scroll", () => {

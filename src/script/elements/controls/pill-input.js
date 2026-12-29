@@ -13,6 +13,7 @@ class PillInput extends HTMLElement {
     #initialized = false;
     #disabled = false;
     #search = null;
+    #parse = null;
 
     constructor () {
         super();
@@ -64,8 +65,23 @@ class PillInput extends HTMLElement {
         return this;
     }
 
+    parseWith (parse) {
+        this.#parse = parse;
+
+        return this;
+    }
+
+    add (values) {
+        if (this.#disabled) return;
+        for (const value of values) this.#addPill(value);
+    }
+
     paste (text) {
-        if (!this.#disabled) this.#consume(text, true);
+        if (this.#disabled) return;
+
+        const values = this.#parse?.(text);
+        if (values) this.add(values);
+        else this.#consume(text, true);
     }
 
     values () {
@@ -133,10 +149,12 @@ class PillInput extends HTMLElement {
         if (this.#disabled) return;
 
         const text = evt.clipboardData?.getData("text/plain") ?? "";
-        if (!/[\r\n]/.test(text)) return;
+        const values = this.#parse?.(text);
+        if (!values && !/[\r\n]/.test(text)) return;
 
         evt.preventDefault();
-        this.#consumeInput(text);
+        if (values) this.add(values);
+        else this.#consumeInput(text);
     }
 
     #onInput (evt) {

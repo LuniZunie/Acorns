@@ -68,7 +68,9 @@ const timeline = (function () {
             ]),
             ...repeat(6, i => entry(i + day))
         ]))),
-        $create("nav", { className: "edit-timeline-navigation" }, repeat(5, i => block(`edit-timeline-date-button position-${i}`, undefined, "div", "Jan 01")))
+        $create("nav", { className: "edit-timeline-navigation" }, [
+            $create("div", { className: "edit-timeline-wheel" }, repeat(5, i => block("edit-timeline-date-button", { "--turn": i - 2 }, "div", "Mon, Jan 1")))
+        ])
     ]);
 });
 

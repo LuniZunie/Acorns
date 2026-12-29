@@ -1,6 +1,6 @@
 (function () {
     const KEY = "01a10de6-79a5-70df-81b2-1a234a2038bc-theme";
-    const RING_TIME = 620, FRAME = 16, HOLD = 280;
+    const RING_TIME = 620, FRAME = 32, HOLD = 280, MAX_RINGS = 6;
     const dark = matchMedia("(prefers-color-scheme: dark)"), still = matchMedia("(prefers-reduced-motion: reduce)");
 
     const read = (function () {
@@ -96,6 +96,14 @@
             change();
         }
     });
+    const addRing = (function () {
+        const { rings, isReady } = running, now = performance.now();
+        if (isReady)
+            while (rings.length > 1 && now - rings[1] >= RING_TIME) rings.splice(0, 2);
+
+        if (rings.length < MAX_RINGS) rings.push(now);
+        else rings.pop();
+    });
     const toggle = (function (evt) {
         theme = isDark() ? "light" : "dark";
         if (theme === (dark.matches ? "dark" : "light")) theme = null;
@@ -104,7 +112,7 @@
         if (!document.startViewTransition || still.matches) return change();
         if (!running) return void startRings(evt.currentTarget);
 
-        running.rings.push(performance.now());
+        addRing();
         if (running.isReady) drawRings();
     });
 

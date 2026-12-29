@@ -2,6 +2,7 @@ import { $ } from "../helpers/dom/dom.js";
 
 import { getState, setState } from "../helpers/state/history.js";
 import { normalizeUser } from "../helpers/wiki/normalize-user.js";
+import { parseSocklist } from "../helpers/wiki/parse-spi.js";
 
 import { initImport } from "../elements/start/import.js";
 
@@ -47,7 +48,7 @@ export const fillForm = (function ({ users, projects }) {
     for (const [ $input, values ] of [ [ $users, users ], [ $projects, projects ] ]) {
         if (!Array.isArray(values) || isSame(values, $input.values())) continue;
         $input.clear();
-        for (const value of values) $input.paste(value);
+        $input.add(values);
     }
     filling = false;
 });
@@ -56,6 +57,8 @@ export const setFormDisabled = (function (disabled) {
         if (disabled) input.disable();
         else input.enable();
 });
+
+$users.parseWith(parseSocklist);
 
 export const setSitematrix = (function (sitematrix) {
     const set = new Set(), map = new Map(), suggestions = [ "*" ];

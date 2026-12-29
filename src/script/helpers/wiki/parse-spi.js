@@ -1,4 +1,5 @@
 const DEFAULT_HOST = "en.wikipedia.org", DEFAULT_PREFIX = "Wikipedia:Sockpuppet investigations/";
+const SOCKLIST = /\{\{\s*(?:template\s*:\s*)?sock[ _]*list\s*(?=[|}])/gi;
 
 export const parseSPIPage = (function (input) {
     let host = DEFAULT_HOST, title = input.trim().replace(/^\[\[(.*)\]\]$/, "$1").replace(/^:/, "");
@@ -107,9 +108,8 @@ const cleanUsername = (function (value) {
 });
 
 const extractSocklistUsers = (function (wikitext) {
-    const users = new Set(), start = /\{\{\s*(?:template\s*:\s*)?sock[ _]?list\s*(?=[|}])/gi;
-
-    for (const match of wikitext.matchAll(start)) {
+    const users = new Set();
+    for (const match of wikitext.matchAll(SOCKLIST)) {
         const end = findTemplateEnd(wikitext, match.index);
         if (end === -1) continue;
 
@@ -124,6 +124,13 @@ const extractSocklistUsers = (function (wikitext) {
     }
 
     return [ ...users ];
+});
+
+export const parseSocklist = (function (text) {
+    const wikitext = text.replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*\{?(?=(?:template\s*:\s*)?sock[ _]*list\s*\|)/i, "{{");
+    if (wikitext.search(SOCKLIST) === -1) return null;
+
+    return extractSocklistUsers(`${wikitext.replace(/([^}])\}\s*$/, "$1")}}}`);
 });
 
 export const getSPISections = (function (wikitext) {

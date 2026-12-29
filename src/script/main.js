@@ -129,6 +129,7 @@ const navigate = (async function (state) {
 
 const saved = initSavedReports(report => openSaved(report, true));
 
+const splitList = (function (text) { return text.split(text.includes("|") ? "|" : ",").filter(Boolean); });
 const readLink = (function () {
     const params = new URL(location.href).searchParams;
     if (params.size === 0) return;
@@ -140,8 +141,8 @@ const readLink = (function () {
     if (params.has("tab") || params.has("layout")) changes.layout = params.get("layout") ?? undefined;
 
     fillForm({
-        users: params.has("users") ? params.getAll("users") : state.users,
-        projects: params.has("projects") ? params.getAll("projects") : state.projects
+        users: params.has("users") ? params.getAll("users").flatMap(splitList) : state.users,
+        projects: params.has("projects") ? params.getAll("projects").flatMap(splitList) : state.projects
     });
     setState({ ...changes, ...readForm() });
     if (params.has("submit") ? params.get("submit") === "1" : state.submit) pushState({ submit: true });

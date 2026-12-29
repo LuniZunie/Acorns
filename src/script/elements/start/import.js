@@ -60,7 +60,7 @@ export const initImport = (function ($users) {
         for (const user of users) {
             const name = normalizeUser(user);
             if (!name || existing.has(name)) continue;
-            $users.paste(name);
+            $users.add([ name ]);
             n++;
         }
 

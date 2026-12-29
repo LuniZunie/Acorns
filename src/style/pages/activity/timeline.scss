@@ -10,14 +10,6 @@ $kind-colors: (
     upload: #a8862f
 );
 
-$date-button-levels: (
-    0: (opacity: 0.45, scale: 0.82),
-    1: (opacity: 0.72, scale: 0.92),
-    2: (opacity: 1, scale: 1),
-    3: (opacity: 0.72, scale: 0.92),
-    4: (opacity: 0.45, scale: 0.82)
-);
-
 .edit-timeline-page {
     --timeline-heading-height: 2.5rem;
     --timeline-entry-height: 3.25rem;
@@ -40,13 +32,9 @@ $date-button-levels: (
             user-select: none;
 
     position: sticky;
-    top: 50%;
+    top: calc(50% - var(--wheel-height) / 2 - 1px);
     align-self: start;
-    max-height: 70cqh;
-    overflow: hidden auto;
-    scrollbar-width: thin;
-    scrollbar-color: $border transparent;
-    transform: translateY(-50%);
+    overflow: hidden;
 }
 
 .edit-timeline-days {
@@ -231,53 +219,64 @@ $date-button-levels: (
 }
 
 .edit-timeline-navigation {
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.35rem;
+    --wheel-height: min(7.6rem, 70cqh);
+    --wheel-radius: 4.9rem;
+
+    padding: 0 0.35rem;
     border: 1px solid $border;
     border-radius: $radius;
     background: $surface;
     box-shadow: $shadow-sm;
 
-    &.hidden {
-        display: none;
+    &::before {
+        position: absolute;
+        inset: calc(50% - 0.925rem) 0.35rem auto;
+        height: 1.85rem;
+        border: 1px solid $border;
+        border-radius: 8px;
+        background: $accent-soft;
+        content: "";
     }
 }
 
-.edit-timeline-date-button {
+.edit-timeline-wheel {
+    position: relative;
+    height: var(--wheel-height);
     overflow: hidden;
-    min-width: 0;
-    padding: 0.4rem 0.3rem;
-    border: 1px solid transparent;
-    border-radius: 7px;
+}
+
+.edit-timeline-date-button {
+    --angle: calc(var(--turn) * 20deg);
+    --size: calc(1 / (1.18 - 0.18 * cos(var(--angle))));
+
+    position: absolute;
+    inset: calc(50% - 0.925rem) 0 auto;
+    height: 1.85rem;
+    padding: 0 0.3rem;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
     background: transparent;
     color: $muted;
     font: inherit;
     font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
-    transition: transform $smooth, opacity $transition, background-color $transition;
+    opacity: calc(1 - pow(var(--turn) / 2.6, 4));
+    transform: translateY(calc(var(--wheel-radius) * sin(var(--angle)))) scale(var(--size), calc(var(--size) * cos(var(--angle))));
+    transition: color $transition;
 
     &:hover,
-    &:focus-visible {
-        border-color: $border;
-        outline: none;
-        color: $accent-ink;
-    }
-
     &[aria-current="date"] {
-        border-color: $border;
-        background: $accent-soft;
         color: $accent-ink;
-        font-weight: 650;
     }
 
-    @each $position, $level in $date-button-levels {
-        &.position-#{$position} {
-            opacity: map.get($level, opacity);
-            transform: scale(map.get($level, scale));
-        }
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -2px;
     }
 }
 
@@ -303,7 +302,7 @@ $date-button-levels: (
     }
 
     .edit-timeline-navigation {
-        padding: 0.3rem;
+        padding: 0 0.3rem;
     }
 
     .edit-timeline-date-button {
@@ -343,6 +342,5 @@ $date-button-levels: (
 @media (prefers-reduced-motion: reduce) {
     .edit-timeline-date-button {
         transition: none;
-        animation: none !important;
     }
 }
