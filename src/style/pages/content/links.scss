@@ -243,13 +243,11 @@ a.links-edit-title {
 
     &::before {
         display: inline-block;
-        width: 0.5rem;
-        height: 0.5rem;
+        @include dot(0.5rem);
+
         margin-right: 0.3rem;
-        border-radius: 50%;
         background: var(--user-color, $accent);
         content: "";
-        vertical-align: 0.02rem;
     }
 }
 
@@ -432,10 +430,9 @@ a.links-edit-title {
 
         &::before {
             display: inline-block;
-            width: 0.5rem;
-            height: 0.5rem;
+            @include dot(0.5rem);
+
             margin-right: 0.35rem;
-            border-radius: 50%;
             background: var(--user-color, $accent);
             content: "";
         }
@@ -587,14 +584,14 @@ a.links-edit-title {
 
     & > .hover-tooltip-row {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         gap: 0.4rem;
         overflow-wrap: anywhere;
 
         & > .hover-tooltip-swatch {
             flex: 0 0 auto;
-            width: 0.7rem;
-            height: 0.7rem;
+            @include dot(0.7rem);
+
             border: 1px solid $tooltip-text;
             border-radius: 2px;
         }

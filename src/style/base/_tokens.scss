@@ -135,6 +135,14 @@ $spring: 560ms var(--spring);
     }
 }
 
+@mixin dot($size) {
+    position: relative;
+    top: round((round(#{$size}, 1px) - 1cap) / 2, 1px);
+    width: round($size, 1px);
+    height: round($size, 1px);
+    border-radius: 50%;
+}
+
 @mixin dialog {
     position: fixed;
     inset: 0;

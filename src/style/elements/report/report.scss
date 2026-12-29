@@ -23,9 +23,8 @@
 
     &::before {
         flex: 0 0 auto;
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
+        @include dot(0.5rem);
+
         background: var(--user-color, $accent);
         content: "";
     }
@@ -244,14 +243,14 @@ a.report-link {
 
     & > li {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         gap: 0.4rem;
     }
 }
 
 .report-key-swatch {
-    width: 0.7rem;
-    height: 0.7rem;
+    @include dot(0.7rem);
+
     border-radius: 3px;
 }
 
@@ -418,10 +417,9 @@ a.report-link {
 
     & .map-name::before {
         display: inline-block;
-        width: 0.5rem;
-        height: 0.5rem;
+        @include dot(0.5rem);
+
         margin-right: 0.35rem;
-        border-radius: 50%;
         background: var(--user-color, $accent);
         content: "";
     }

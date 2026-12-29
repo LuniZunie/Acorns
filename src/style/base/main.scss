@@ -4,6 +4,15 @@
     box-sizing: border-box;
 }
 
+img,
+svg,
+canvas,
+.fas {
+    -webkit-user-select: none;
+            user-select: none;
+    -webkit-user-drag: none;
+}
+
 html {
     min-height: 100%;
     background: $background;

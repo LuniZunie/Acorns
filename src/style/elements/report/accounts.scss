@@ -83,7 +83,7 @@
 .accounts-toggle {
     display: flex;
     flex: 1 1 auto;
-    align-items: center;
+    align-items: baseline;
     gap: 0.55rem;
     min-width: 0;
     padding: 0.3rem 0.2rem 0.3rem 0.65rem;
@@ -97,12 +97,11 @@
     cursor: pointer;
 
     &::before {
+        @include dot(0.8rem);
+
         flex: 0 0 auto;
         box-sizing: border-box;
-        width: 0.8rem;
-        height: 0.8rem;
         border: 2px solid var(--user-color);
-        border-radius: 50%;
         background: var(--user-color);
         content: "";
         transition: background-color $transition, border-color $transition, scale $spring;

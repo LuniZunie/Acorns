@@ -68,7 +68,12 @@ export const renderTimeline = (async function ($content, data, requested) {
         const end = Math.min(len - 1, to);
         for (let i = Math.max(0, from); i <= end; i++) set.add(i);
     });
-    const getTop = (function () { return days[0].$day.getBoundingClientRect().top - $content.getBoundingClientRect().top + $content.scrollTop; });
+    const getTop = (function () {
+        let top = 0;
+        for (let $el = days[0].$day; $el && $el !== $content; $el = $el.offsetParent) top += $el.offsetTop;
+
+        return top;
+    });
 
     const drawDay = (function ({ $day, label, entries }) {
         const $$els = [ $create("h2", { className: "edit-timeline-date" }, label) ], n = entries.length;

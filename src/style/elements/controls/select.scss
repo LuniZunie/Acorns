@@ -22,7 +22,7 @@
     -webkit-user-select: none;
             user-select: none;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.55rem;
     width: 100%;
     padding: 0.55rem 0.75rem;
@@ -53,9 +53,8 @@
 .select-button.colored::before,
 .select-option.colored::before {
     flex: 0 0 auto;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
+    @include dot(0.7rem);
+
     background: var(--user-color, $accent);
     content: "";
 }
@@ -69,6 +68,7 @@
 }
 
 .select-arrow {
+    align-self: center;
     flex: 0 0 auto;
     width: 0.42rem;
     height: 0.42rem;
@@ -130,7 +130,7 @@
     position: relative;
     z-index: 1;
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.6rem;
     padding: 0.45rem 0.65rem;
     border-radius: $radius-sm;
@@ -142,6 +142,7 @@
         font-weight: 650;
 
         &::after {
+            align-self: center;
             flex: 0 0 auto;
             width: 0.35rem;
             height: 0.65rem;

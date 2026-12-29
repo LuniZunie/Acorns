@@ -95,7 +95,7 @@
 
 .draft-account {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.45rem;
     max-width: 100%;
     padding: 0.35rem 0.7rem 0.35rem 0.6rem;
@@ -114,10 +114,9 @@
     &::before {
         flex: 0 0 auto;
         box-sizing: border-box;
-        width: 0.75rem;
-        height: 0.75rem;
+        @include dot(0.75rem);
+
         border: 2px solid var(--user-color, $accent);
-        border-radius: 50%;
         background: transparent;
         content: "";
         scale: 0.85;

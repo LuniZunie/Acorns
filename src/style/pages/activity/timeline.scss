@@ -140,13 +140,11 @@ $date-button-levels: (
 
     &::before {
         display: inline-block;
-        width: 0.5rem;
-        height: 0.5rem;
+        @include dot(0.5rem);
+
         margin-right: 0.3rem;
-        border-radius: 50%;
         background: var(--user-color, $accent);
         content: "";
-        vertical-align: 0.02rem;
     }
 }
 
