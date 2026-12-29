@@ -1,0 +1,154 @@
+@use "../../base/tokens" as *;
+
+.accounts {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid $border;
+}
+
+.accounts-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.1rem;
+    min-height: 1.6rem;
+    padding: 0 0.25rem 0 0.65rem;
+}
+
+.accounts-title {
+    margin: 0 auto 0 0;
+    color: $muted;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.accounts-link {
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $accent-ink;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+        background: $accent-soft;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -2px;
+    }
+}
+
+.accounts-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    list-style: none;
+    scrollbar-color: $border transparent;
+}
+
+.accounts-item {
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+
+    &:hover {
+        background: color-mix(in srgb, $accent 10%, transparent);
+    }
+
+    & > .accounts-link {
+        opacity: 0;
+        translate: 6px 0;
+        transition: opacity $transition, translate $smooth, background-color $transition;
+    }
+
+    &:hover > .accounts-link,
+    &:focus-within > .accounts-link {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+.accounts-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 0.3rem 0.2rem 0.3rem 0.65rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: $text;
+    font: inherit;
+    font-size: 0.82rem;
+    text-align: left;
+    cursor: pointer;
+
+    &::before {
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        width: 0.8rem;
+        height: 0.8rem;
+        border: 2px solid var(--user-color);
+        border-radius: 50%;
+        background: var(--user-color);
+        content: "";
+        transition: background-color $transition, border-color $transition, scale $spring;
+    }
+
+    &:hover::before {
+        scale: 1.2;
+    }
+
+    & > span {
+        overflow: hidden;
+        background: linear-gradient(currentcolor, currentcolor) 0 55% / 0 1px no-repeat;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: background-size $smooth;
+    }
+
+    &[aria-pressed="false"] {
+        color: $muted;
+
+        &::before {
+            background: transparent;
+            scale: 0.8;
+        }
+
+        & > span {
+            background-size: 100% 1px;
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -2px;
+    }
+}
+
+@media (hover: none) {
+    .accounts-item > .accounts-link {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@media (max-width: 860px) {
+    .accounts-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    }
+}

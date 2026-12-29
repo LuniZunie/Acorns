@@ -1,0 +1,12 @@
+@use "../../base/tokens" as *;
+
+#auth-popup {
+    @include dialog;
+
+    padding: 20px;
+    border-radius: 10px;
+
+    p {
+        text-align: center;
+    }
+}

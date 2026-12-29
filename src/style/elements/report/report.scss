@@ -1,0 +1,461 @@
+@use "../../base/tokens" as *;
+
+.report-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-content: start;
+}
+
+.report-note {
+    margin: 0;
+    color: $muted;
+    font-size: 0.82rem;
+}
+
+.report-account {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 0.82rem;
+
+    &::before {
+        flex: 0 0 auto;
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: var(--user-color, $accent);
+        content: "";
+    }
+
+    & > .report-account-name {
+        overflow: hidden;
+        color: $text;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    & > .report-account-detail {
+        color: $muted;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+a.report-account-name,
+a.report-link {
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        @include focus-ring(2px);
+    }
+}
+
+.report-link {
+    color: $accent-ink;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-accounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    padding: 0.6rem 0.9rem;
+}
+
+.report-item-body {
+    border-top: 1px solid $border;
+
+    &.hidden {
+        display: none;
+    }
+
+    & > .map-cell {
+    transition: transform $spring;
+
+    &:hover {
+        transform: scale(1.12);
+    }
+}
+
+.report-table-wrap {
+        padding: 0.3rem 0.9rem 0.6rem;
+    }
+
+    & > .report-note {
+        padding: 0 0.9rem 0.6rem;
+    }
+}
+
+.report-page .link-item-header {
+    & > .link-button {
+        flex: 1 1 auto;
+    }
+
+    & > .link-breakdown {
+        align-items: center;
+    }
+}
+
+.report-bar {
+    display: flex;
+    width: clamp(4rem, 12cqw, 10rem);
+    height: 0.7rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: $surface-muted;
+
+    & > .links-domain-segment {
+        flex: 0 0 auto;
+        background: var(--user-color, $accent);
+    }
+}
+
+.report-share-bar {
+    gap: 2px;
+    background: none;
+
+    & > .links-domain-segment {
+        flex: 1 1 0;
+        min-width: 2px;
+    }
+}
+
+.report-edit-row {
+    grid-template-columns: minmax(16rem, 0.7fr) minmax(0, 1.3fr) auto;
+}
+
+.report-edit-text {
+    min-width: 0;
+}
+
+.report-edit-comment {
+    overflow: hidden;
+    color: $muted;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.report-more {
+    display: block;
+    width: 100%;
+    padding: 0.55rem;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: $surface-muted;
+    color: $accent-ink;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color $transition, background-color $transition;
+
+    &:hover {
+        border-color: $accent;
+        background: $accent-soft;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+        outline-offset: -2px;
+    }
+}
+
+.report-table-wrap {
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+
+    & th,
+    & td {
+        padding: 0.45rem 0.6rem;
+        border-bottom: 1px solid $border;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+
+        &.number {
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+    }
+
+    & th {
+        color: $muted;
+        font-size: 0.74rem;
+        font-weight: 650;
+    }
+
+    & tbody > tr:last-child > td {
+        border-bottom: 0;
+    }
+
+    & tbody > tr:hover > td {
+        background: color-mix(in srgb, $surface-muted 60%, transparent);
+    }
+}
+
+.report-items {
+    display: block;
+    min-width: 14rem;
+    max-width: 40rem;
+    color: $muted;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.report-statuses {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.report-status.blocked {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid $warn-border;
+    border-radius: 999px;
+    background: $warn-soft;
+    color: $warn;
+    font-size: 0.7rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.report-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    color: $text;
+    font-size: 0.78rem;
+    list-style: none;
+
+    & > li {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+}
+
+.report-key-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 3px;
+}
+
+.report-shares > .links-domain {
+    grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr) minmax(8rem, 15rem) 5.5rem;
+
+    & > .links-domain-count {
+        font-size: 0.78rem;
+        text-align: left;
+    }
+}
+
+@container pane (max-width: 1100px) {
+    .link-dates {
+        display: none;
+    }
+}
+
+@container pane (max-width: 760px) {
+    .report-page .link-item-header {
+        flex-direction: column;
+        align-items: stretch;
+
+        & > .link-breakdown {
+            flex-wrap: wrap;
+        }
+    }
+
+    .report-edit-row {
+        height: auto;
+    }
+
+    .report-shares > .links-domain {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.25rem;
+    }
+}
+
+.pin-button,
+.report-action {
+    flex: 0 0 auto;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: $surface;
+    color: $accent-ink;
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color $transition, border-color $transition, color $transition;
+
+    &:hover {
+        border-color: $border-strong;
+        background: $accent-soft;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}
+
+.pin-button {
+    min-width: 3.9rem;
+
+    &[aria-pressed="true"] {
+        border-color: $acorn-border;
+        background: $acorn-soft;
+        color: $acorn;
+    }
+}
+
+.report-action {
+    &.primary {
+        border-color: $accent;
+        background: $accent;
+        color: $on-accent;
+
+        &:hover {
+            border-color: $accent-hover;
+            background: $accent-hover;
+        }
+    }
+
+    &.quiet {
+        border-color: transparent;
+        background: transparent;
+        color: $muted;
+
+        &:hover {
+            background: $surface-muted;
+            color: $text;
+        }
+    }
+
+    &:disabled {
+        opacity: 0.55;
+        cursor: default;
+    }
+}
+
+.connections {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.25rem 2rem;
+
+    & > .map-wrap {
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+
+    & > :last-child {
+        flex: 1 1 30rem;
+        min-width: 0;
+    }
+}
+
+.connection-pair {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.9rem;
+}
+
+.map-wrap {
+    overflow-x: auto;
+}
+
+.map {
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+
+    & th,
+    & td {
+        padding: 0;
+    }
+
+    & thead th {
+        width: 2rem;
+        color: $muted;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+
+    & tbody th {
+        max-width: 11rem;
+        padding-right: 0.5rem;
+        overflow: hidden;
+        font-weight: 600;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    & .map-number {
+        display: inline-block;
+        width: 1.3rem;
+        color: $muted;
+        font-size: 0.7rem;
+    }
+
+    & .map-name::before {
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-right: 0.35rem;
+        border-radius: 50%;
+        background: var(--user-color, $accent);
+        content: "";
+    }
+}
+
+.map-cell {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: $surface-muted;
+    color: $text;
+    font: inherit;
+    font-weight: 600;
+
+    &:is(button) {
+        background: color-mix(in oklab, $heat-high calc(var(--value) * 100%), $heat-low);
+        cursor: pointer;
+
+        &:hover {
+            outline: 2px solid $accent-ink;
+            outline-offset: 1px;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $accent;
+            outline-offset: 2px;
+        }
+    }
+
+    &.strong {
+        color: $on-accent;
+    }
+}

@@ -1,169 +1,118 @@
-import { $ } from "../helpers/DOM.js";
-import { Storage } from "../helpers/storage.js";
+import { $ } from "../helpers/dom/dom.js";
+import { Storage } from "../helpers/storage/storage.js";
 
 export class OAuth {
     static #REDIRECT_URI = `${location.origin}/callback`;
     static #WS_URL = `${location.protocol.replace("http", "ws")}//${location.host}`;
+    static #API_URL = "https://meta.wikimedia.org/w/rest.php/oauth2";
 
     #client;
-
     #token;
     #refreshing;
 
-    constructor() {
-        return new Promise((resolve, reject) => {
-            let done = false;
-
+    constructor () {
+        return new Promise((res, rej) => {
             const ws = new WebSocket(OAuth.#WS_URL);
-            ws.addEventListener("open", () => {
-                ws.send("#client");
-                ws.addEventListener("message", e => {
-                    const { event, data } = JSON.parse(e.data);
-                    switch (event) {
-                        case "client": {
-                            this.#client = data;
-                            resolve(this);
+            ws.addEventListener("open", () => ws.send("#client"));
+            ws.addEventListener("message", evt => {
+                const { event, data } = JSON.parse(evt.data);
+                if (event !== "client") return;
 
-                            done = true;
-                            ws.close();
-                        } break;
-                    }
-                });
+                this.#client = data;
+                res(this);
+                ws.close();
             });
-            ws.addEventListener("close", () => {
-                if (!done) reject(new Error("WebSocket closed before authentication"));
-                done = true;
-            });
-            ws.addEventListener("error", e => {
-                reject(e);
-
-                done = true;
+            ws.addEventListener("close", () => rej(new Error("WebSocket closed before authentication")));
+            ws.addEventListener("error", evt => {
+                rej(evt);
                 ws.close();
             });
         });
     }
 
-    async authenticate() {
+    #readToken () {
+        const token = JSON.parse(Storage.getItem("token"));
+        if (typeof token?.access !== "string" || typeof token.refresh !== "string" || typeof token.expires !== "number")
+            throw new TypeError("Invalid token format");
+
+        return token;
+    }
+
+    async #requestToken (params) {
+        const url = `${OAuth.#API_URL}/access_token`;
+        const res = await fetch(url, { method: "POST", body: new URLSearchParams({ client_id: this.#client, ...params }) });
+        if (!res.ok) throw new Error(`POST ${url} failed: HTTP ${res.status}`);
+
+        const { access_token: access, refresh_token: refresh, expires_in: seconds } = await res.json();
+        this.#token = { access, refresh, expires: Date.now() + seconds * 1000 };
+        Storage.setItem("token", JSON.stringify(this.#token));
+
+        return { ...this.#token };
+    }
+
+    async authenticate () {
         try {
-            this.#token = JSON.parse(Storage.getItem("token"));
-            if (typeof this.#token?.access !== "string" || typeof this.#token?.refresh !== "string" || typeof this.#token?.expires !== "number")
-                throw new Error("Invalid token format");
+            this.#token = this.#readToken();
+            return await this.access();
+        } catch { this.#token = undefined; }
 
-            return this.access();
-        } catch (error) {
-            this.#token = undefined;
-        }
+        return new Promise((res, rej) => {
+            const $popup = $("#auth-popup"), ws = new WebSocket(OAuth.#WS_URL);
+            let tab;
 
-        let tab;
-        let done = false;
-        return new Promise((resolve, reject) => {
-            const ws = new WebSocket(OAuth.#WS_URL);
-            ws.addEventListener("open", () => {
-                ws.send("#auth");
-                ws.addEventListener("message", e => {
-                    const { event, data } = JSON.parse(e.data);
-                    switch (event) {
-                        case "ready": {
-                            const params = new URLSearchParams({
-                                response_type: "code",
-                                client_id: this.#client,
-                                redirect_uri: OAuth.#REDIRECT_URI,
-                                state: data.state,
-                                code_challenge: data.challenge,
-                                code_challenge_method: "S256"
-                            });
-                            const link = `https://meta.wikimedia.org/w/rest.php/oauth2/authorize?${params.toString()}`;
+            ws.addEventListener("open", () => ws.send("#auth"));
+            ws.addEventListener("message", evt => {
+                const { event, data } = JSON.parse(evt.data);
+                switch (event) {
+                    case "ready": {
+                        const params = new URLSearchParams({
+                            response_type: "code",
+                            client_id: this.#client,
+                            redirect_uri: OAuth.#REDIRECT_URI,
+                            state: data.state,
+                            code_challenge: data.challenge,
+                            code_challenge_method: "S256"
+                        });
+                        const url = `${OAuth.#API_URL}/authorize?${params}`;
 
-                            tab = open(link);
-                            $("#auth-popup-link").href = link;
-                            $("#auth-popup-blocker").classList.remove("hidden");
-                            $("#auth-popup").classList.remove("hidden");
-                        } break;
-                        case "success": {
-                            fetch("https://meta.wikimedia.org/w/rest.php/oauth2/access_token", {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type": "application/x-www-form-urlencoded"
-                                },
-                                body: new URLSearchParams({
-                                    grant_type: "authorization_code",
-                                    code: data.code,
-                                    redirect_uri: OAuth.#REDIRECT_URI,
-                                    client_id: this.#client,
-                                    code_verifier: data.verifier
-                                })
-                            })
-                                .then(response => {
-                                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                                    return response.json();
-                                })
-                                .then(data => {
-                                    this.#token = { access: data.access_token, refresh: data.refresh_token, expires: Date.now() + data.expires_in * 1000 };
-                                    Storage.setItem("token", JSON.stringify(this.#token));
-                                    resolve({ ...this.#token });
-                                })
-                                .catch(error => reject({ error }));
-
-                            done = true;
-                            ws.close();
-                        } break;
-                        default: {
-                            reject({ rejected: event });
-
-                            done = true;
-                            ws.close();
-                        } break;
+                        tab = open(url);
+                        $("#auth-popup-link").href = url;
+                        $popup.showModal();
+                    } break;
+                    case "success": {
+                        res(this.#requestToken({
+                            grant_type: "authorization_code",
+                            code: data.code,
+                            redirect_uri: OAuth.#REDIRECT_URI,
+                            code_verifier: data.verifier
+                        }));
+                        ws.close();
+                    } break;
+                    default: {
+                        rej(new Error(`Authentication ended: ${event}`));
+                        ws.close();
                     }
-                });
-                ws.addEventListener("close", () => {
-                    if (tab) tab.close();
-                    $("#auth-popup-blocker").classList.add("hidden");
-                    $("#auth-popup").classList.add("hidden");
-
-                    if (!done) {
-                        reject({ rejected: "closed" });
-                        done = true;
-                    }
-                });
-                ws.addEventListener("error", error => {
-                    reject({ error });
-
-                    done = true;
-                    ws.close();
-                });
+                }
+            });
+            ws.addEventListener("close", () => {
+                tab?.close();
+                $popup.close();
+                rej(new Error("WebSocket closed before authentication"));
+            });
+            ws.addEventListener("error", evt => {
+                rej(evt);
+                ws.close();
             });
         });
     }
 
-    async access() {
-        if (this.#token?.access && Date.now() < this.#token.expires) {
-            Storage.setItem("token", JSON.stringify(this.#token));
-            return { ...this.#token };
-        } else if (this.#token.refresh)
-            return this.#refreshing ??= new Promise((resolve, reject) => {
-                fetch("https://meta.wikimedia.org/w/rest.php/oauth2/access_token", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: new URLSearchParams({
-                        grant_type: "refresh_token",
-                        refresh_token: this.#token.refresh,
-                        client_id: this.#client
-                    })
-                })
-                    .then(response => {
-                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-                        return response.json();
-                    })
-                    .then(data => {
-                        this.#token = { access: data.access_token, refresh: data.refresh_token, expires: Date.now() + data.expires_in * 1000 };
-                        Storage.setItem("token", JSON.stringify(this.#token));
-                        resolve({ ...this.#token });
-                    })
-                    .catch(error => reject({ error }));
-            }).finally(() => { this.#refreshing = undefined; }); // refresh tokens rotate, so concurrent callers must share one refresh
-        else
-            throw new Error("No valid access or refresh token available.");
+    async access () {
+        if (this.#token?.access && Date.now() < this.#token.expires) return { ...this.#token };
+        if (!this.#token?.refresh) throw new Error("No valid access or refresh token available.");
+
+        this.#refreshing ??= this.#requestToken({ grant_type: "refresh_token", refresh_token: this.#token.refresh })
+            .finally(() => { this.#refreshing = undefined; });
+
+        return this.#refreshing;
     }
 }

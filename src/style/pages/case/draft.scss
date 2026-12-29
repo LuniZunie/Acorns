@@ -1,0 +1,325 @@
+@use "../../base/tokens" as *;
+
+@mixin text-field {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: $surface;
+    color: $text;
+    font: inherit;
+    font-size: 0.9rem;
+    line-height: 1.55;
+
+    &::placeholder {
+        color: $muted;
+        opacity: 1;
+    }
+
+    &:hover {
+        border-color: $border-strong;
+    }
+
+    &:focus-visible {
+        border-color: $accent;
+        outline: 2px solid $accent;
+        outline-offset: 0;
+    }
+}
+
+.draft-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem 2rem;
+    padding: 0.15rem 0 3rem;
+}
+
+.draft-page .links-reverts-toggle {
+    @include segmented;
+
+    & > .links-reverts-button {
+        @include segment;
+    }
+}
+
+.draft-form {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.draft-field {
+    display: grid;
+    gap: 0.5rem;
+
+    & > .report-note {
+        margin: 0;
+    }
+}
+
+.draft-field-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    & > h3 {
+        margin: 0;
+        color: $text;
+        font-size: 0.92rem;
+        font-weight: 650;
+    }
+}
+
+.draft-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    & > .select {
+        flex: 1 1 13rem;
+    }
+
+    & > .report-action {
+        padding: 0.6rem 0.9rem;
+        font-size: 0.85rem;
+    }
+}
+
+.draft-accounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.draft-account {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.35rem 0.7rem 0.35rem 0.6rem;
+    border: 1px solid $border;
+    border-radius: 999px;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color $transition, border-color $transition, color $transition;
+
+    &::before {
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 2px solid var(--user-color, $accent);
+        border-radius: 50%;
+        background: transparent;
+        content: "";
+        scale: 0.85;
+        transition: background-color $transition, scale $spring;
+    }
+
+    &:hover {
+        border-color: $border-strong;
+    }
+
+    &[aria-pressed="true"] {
+        border-color: $accent-border;
+        background: $accent-soft;
+        color: $text;
+
+        &::before {
+            background: var(--user-color, $accent);
+            scale: 1.1;
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: 1px;
+    }
+}
+
+.switch-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: fit-content;
+    padding: 0.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $text;
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: 2px;
+    }
+}
+
+.switch-track {
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.4rem;
+    height: 1.4rem;
+    border-radius: 999px;
+    background: $border-strong;
+    transition: background-color 300ms ease;
+
+    [aria-checked="true"] > & {
+        background: $accent;
+    }
+}
+
+.switch-knob {
+    position: absolute;
+    top: 3px;
+    right: calc(1rem + 3px);
+    bottom: 3px;
+    left: 3px;
+    border-radius: 999px;
+    background: $surface;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+    transition: left 300ms var(--smooth), right 560ms var(--spring), top $spring, bottom $spring;
+
+    [aria-checked="true"] > * > & {
+        right: 3px;
+        left: calc(1rem + 3px);
+        transition: left 560ms var(--spring), right 300ms var(--smooth), top $spring, bottom $spring;
+    }
+
+    .switch-toggle:active & {
+        top: 4.5px;
+        bottom: 4.5px;
+    }
+}
+
+.draft-reasoning {
+    @include text-field;
+
+    min-height: max(9rem, 34cqh);
+    resize: vertical;
+}
+
+.draft-output {
+    position: sticky;
+    top: 0;
+}
+
+.draft-output,
+.draft-blocks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+}
+
+.draft-output-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+}
+
+.draft-problem {
+    margin: 0;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid $warn-border;
+    border-radius: 10px;
+    background: $warn-soft;
+    color: $warn;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.draft-block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.85rem 1rem 1rem;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    box-shadow: $shadow-sm;
+
+    .report-note {
+        margin: 0;
+    }
+
+    .report-action {
+        padding: 0.45rem 0.9rem;
+        font-size: 0.82rem;
+    }
+}
+
+.draft-text {
+    max-height: 45cqh;
+    margin: 0;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid $border;
+    border-radius: 9px;
+    background: $background;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: 0;
+    }
+}
+
+.notepad-page {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0.15rem 0 0.9rem;
+}
+
+.notepad-text {
+    @include text-field;
+
+    flex: 1 1 0;
+    min-height: 6rem;
+    padding: 1rem 1.15rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    resize: none;
+}
+
+.notepad-bar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+
+    & > .report-note {
+        flex: 1 1 12rem;
+        margin: 0;
+    }
+}
+
+@container pane (max-width: 820px) {
+    .draft-page {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .draft-output {
+        position: static;
+    }
+}

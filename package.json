@@ -1,7 +1,10 @@
 {
   "dependencies": {
+    "@lunizunie/sleep": "^1.0.1",
+    "@lunizunie/text": "^1.0.0",
     "chart.js": "^4.6.1",
     "sass": "^1.105.1",
+    "uisfx": "^0.4.0",
     "ws": "^8.22.0"
   },
   "scripts": {

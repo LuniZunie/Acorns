@@ -1,0 +1,350 @@
+@use "sass:map";
+@use "../../base/tokens" as *;
+
+$kind-colors: (
+    local-registration: #5f8159,
+    global-registration: #4b7bb0,
+    local-block: #c07038,
+    global-block: #bd4f5c,
+    lock: #8a64bd,
+    upload: #a8862f
+);
+
+$date-button-levels: (
+    0: (opacity: 0.45, scale: 0.82),
+    1: (opacity: 0.72, scale: 0.92),
+    2: (opacity: 1, scale: 1),
+    3: (opacity: 0.72, scale: 0.92),
+    4: (opacity: 0.45, scale: 0.82)
+);
+
+.edit-timeline-page {
+    --timeline-heading-height: 2.5rem;
+    --timeline-entry-height: 3.25rem;
+    --timeline-gap-height: 1.1rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6rem, 9rem);
+    align-items: start;
+    gap: 0.9rem;
+    min-height: 100%;
+    padding: 0.15rem 0 3rem;
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.edit-timeline-navigation {
+    -webkit-user-select: none;
+            user-select: none;
+
+    position: sticky;
+    top: 50%;
+    align-self: start;
+    max-height: 70cqh;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: $border transparent;
+    transform: translateY(-50%);
+}
+
+.edit-timeline-days {
+    min-width: 0;
+}
+
+.edit-timeline-empty {
+    display: grid;
+    min-height: 45cqh;
+    place-items: center;
+    margin: 0;
+    padding: 2rem;
+    color: $muted;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.edit-timeline-day {
+    overflow: hidden;
+    border-bottom: 1px solid $border;
+}
+
+.edit-timeline-date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--timeline-heading-height);
+    padding: 0 0.6rem;
+    margin: 0;
+    color: $accent-ink;
+    font-size: 0.92rem;
+    font-weight: 650;
+}
+
+.edit-timeline-entry {
+    display: grid;
+    grid-template-columns: minmax(11rem, 0.8fr) minmax(0, 1.2fr) 3.9rem;
+    align-items: center;
+    gap: 0.55rem;
+    height: var(--timeline-entry-height);
+    padding: 0.25rem 0.6rem;
+    border-left: 3px solid var(--user-color, $border);
+    background: $surface;
+
+    &:nth-of-type(even) {
+        background: $surface-muted;
+    }
+}
+
+.edit-timeline-meta,
+.edit-timeline-page-links {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.edit-timeline-timestamp,
+.edit-timeline-username,
+.edit-timeline-project,
+.edit-timeline-title {
+    color: $accent-ink;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        @include focus-ring(2px);
+    }
+}
+
+.edit-timeline-timestamp {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.edit-timeline-username,
+.edit-timeline-project {
+    overflow: hidden;
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.edit-timeline-username {
+    color: $muted;
+    font-weight: 600;
+
+    &::before {
+        display: inline-block;
+        width: 0.5rem;
+        height: 0.5rem;
+        margin-right: 0.3rem;
+        border-radius: 50%;
+        background: var(--user-color, $accent);
+        content: "";
+        vertical-align: 0.02rem;
+    }
+}
+
+.edit-timeline-page-links {
+    overflow: hidden;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.edit-timeline-kind {
+    flex: 0 0 auto;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid $border;
+    border-radius: 999px;
+    background: $surface;
+    color: $muted;
+    font-size: 0.65rem;
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+@each $kind, $color in $kind-colors {
+    .edit-timeline-entry--#{$kind} .edit-timeline-kind {
+        border-color: color-mix(in srgb, #{$color} 35%, $surface);
+        background: color-mix(in srgb, #{$color} 16%, $surface);
+        color: color-mix(in srgb, #{$color} 60%, $text);
+    }
+}
+
+.edit-timeline-project {
+    flex: 0 0 auto;
+    max-width: 40%;
+}
+
+.edit-timeline-project-separator {
+    flex: 0 0 auto;
+    color: $muted;
+    pointer-events: none;
+
+    &::before {
+        content: "·";
+    }
+}
+
+.edit-timeline-title {
+    overflow: hidden;
+    color: $text;
+    text-overflow: ellipsis;
+}
+
+.edit-timeline-gap {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    height: var(--timeline-gap-height);
+    padding: 0 0.6rem 0 1rem;
+    color: $muted;
+    font-size: 0.65rem;
+    font-variant-numeric: tabular-nums;
+
+    &::before,
+    &::after {
+        flex: 1;
+        border-top: 1px dotted $muted;
+        content: "";
+    }
+}
+
+.edit-timeline-date-gap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    color: $accent-ink;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+
+    span {
+        padding: 0.25rem 0.7rem;
+        border: 1px solid $border;
+        border-radius: 999px;
+        background: $surface-muted;
+    }
+}
+
+.edit-timeline-navigation {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.35rem;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    box-shadow: $shadow-sm;
+
+    &.hidden {
+        display: none;
+    }
+}
+
+.edit-timeline-date-button {
+    overflow: hidden;
+    min-width: 0;
+    padding: 0.4rem 0.3rem;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform $smooth, opacity $transition, background-color $transition;
+
+    &:hover,
+    &:focus-visible {
+        border-color: $border;
+        outline: none;
+        color: $accent-ink;
+    }
+
+    &[aria-current="date"] {
+        border-color: $border;
+        background: $accent-soft;
+        color: $accent-ink;
+        font-weight: 650;
+    }
+
+    @each $position, $level in $date-button-levels {
+        &.position-#{$position} {
+            opacity: map.get($level, opacity);
+            transform: scale(map.get($level, scale));
+        }
+    }
+}
+
+@container pane (max-width: 760px) {
+    .edit-timeline-page {
+        grid-template-columns: minmax(0, 1fr) minmax(5rem, 6.5rem);
+        gap: 0.4rem;
+    }
+
+    .edit-timeline-entry {
+        grid-template-columns: minmax(0, 1fr) 3.9rem;
+        align-content: center;
+        gap: 0.2rem 0.5rem;
+
+        & > .pin-button {
+            grid-row: 1 / 3;
+            grid-column: 2;
+        }
+
+        & > .edit-timeline-page-links {
+            grid-column: 1;
+        }
+    }
+
+    .edit-timeline-navigation {
+        padding: 0.3rem;
+    }
+
+    .edit-timeline-date-button {
+        font-size: 0.65rem;
+    }
+}
+
+@container pane (max-width: 460px) {
+    .edit-timeline-page {
+        grid-template-columns: minmax(0, 1fr) minmax(4rem, 5rem);
+        gap: 0.2rem;
+    }
+
+    .edit-timeline-entry {
+        padding-right: 0.35rem;
+        padding-left: 0.35rem;
+    }
+
+    .edit-timeline-meta,
+    .edit-timeline-page-links {
+        gap: 0.25rem;
+    }
+
+    .edit-timeline-timestamp,
+    .edit-timeline-username,
+    .edit-timeline-project,
+    .edit-timeline-title {
+        font-size: 0.68rem;
+    }
+
+    .edit-timeline-kind {
+        padding: 0.1rem 0.3rem;
+        font-size: 0.58rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .edit-timeline-date-button {
+        transition: none;
+        animation: none !important;
+    }
+}

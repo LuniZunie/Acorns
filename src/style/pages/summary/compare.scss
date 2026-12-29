@@ -1,0 +1,95 @@
+@use "../../base/tokens" as *;
+
+.compare-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+
+    & > .report-action {
+        padding: 0.55rem 0.9rem;
+        font-size: 0.82rem;
+    }
+
+    & > .report-action:last-child {
+        margin-left: auto;
+    }
+}
+
+.hours-chart {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0.4rem 0;
+}
+
+.hours-column {
+    display: grid;
+    grid-template-rows: 4.5rem auto 4.5rem;
+    border-radius: 6px;
+
+    &:hover {
+        background: $surface-muted;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -1px;
+    }
+}
+
+.hours-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    & > span {
+        width: min(100%, 1.5rem);
+        border-radius: 4px 4px 0 0;
+    }
+
+    &:last-child {
+        align-items: flex-start;
+
+        & > span {
+            border-radius: 0 0 4px 4px;
+        }
+    }
+}
+
+.hours-label {
+    padding: 0.15rem 0;
+    color: $muted;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.switch-list {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.switch {
+    & > .links-edit-list {
+        overflow: hidden;
+        border: 1px solid $border;
+        border-radius: 10px;
+    }
+}
+
+.switch-gap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 1.7rem;
+    margin-bottom: 0.3rem;
+    color: $accent-ink;
+    font-size: 0.85rem;
+}
+
+@container pane (max-width: 760px) {
+    .hours-column:nth-child(even) > .hours-label {
+        visibility: hidden;
+    }
+}

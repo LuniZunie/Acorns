@@ -1,0 +1,174 @@
+@use "../../base/tokens" as *;
+
+.popover {
+    position: fixed;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100vw - 16px);
+    border: 1px solid $border;
+    border-radius: 12px;
+    background: $surface;
+    box-shadow: $shadow-lg;
+    color: $text;
+    overflow: hidden;
+}
+
+.select {
+    min-width: 0;
+}
+
+.select-button {
+    -webkit-user-select: none;
+            user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: $surface;
+    color: $text;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color $transition, background-color $transition;
+
+    &:hover {
+        border-color: $border-strong;
+    }
+
+    &[aria-expanded="true"] {
+        border-color: $accent;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}
+
+.select-button.colored::before,
+.select-option.colored::before {
+    flex: 0 0 auto;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--user-color, $accent);
+    content: "";
+}
+
+.select-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.select-arrow {
+    flex: 0 0 auto;
+    width: 0.42rem;
+    height: 0.42rem;
+    margin: -0.2rem 0.1rem 0 0;
+    border-right: 1.5px solid $muted;
+    border-bottom: 1.5px solid $muted;
+    transform: rotate(45deg);
+    transition: transform $spring, margin $spring;
+
+    [aria-expanded="true"] > & {
+        margin-top: 0.2rem;
+        transform: rotate(225deg);
+    }
+}
+
+.select-search {
+    flex: 0 0 auto;
+    margin: 6px 6px 0;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    background: $background;
+    color: $text;
+    font: inherit;
+    font-size: 0.86rem;
+
+    &::placeholder {
+        color: $muted;
+        opacity: 1;
+    }
+
+    &:focus-visible {
+        border-color: $accent;
+        outline: none;
+    }
+}
+
+.select-list {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 6px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+
+    &:focus {
+        outline: none;
+    }
+}
+
+.select-group {
+    padding: 0.55rem 0.65rem 0.2rem;
+    color: $muted;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.select-option {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: $radius-sm;
+    font-size: 0.88rem;
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+        color: $accent-ink;
+        font-weight: 650;
+
+        &::after {
+            flex: 0 0 auto;
+            width: 0.35rem;
+            height: 0.65rem;
+            margin: -0.15rem 0.2rem 0 0;
+            border-right: 2px solid $accent;
+            border-bottom: 2px solid $accent;
+            content: "";
+            transform: rotate(45deg);
+        }
+    }
+}
+
+.select-option-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.select-option-hint {
+    flex: 0 0 auto;
+    color: $muted;
+    font-size: 0.76rem;
+    font-weight: 400;
+}
+
+.select-empty {
+    padding: 0.6rem 0.65rem;
+    color: $muted;
+    font-size: 0.86rem;
+}

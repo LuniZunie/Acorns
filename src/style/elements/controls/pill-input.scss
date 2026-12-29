@@ -1,0 +1,165 @@
+@use "../../base/tokens" as *;
+
+$hover-border: $border-strong;
+$remove-color: $muted;
+$remove-hover-bg: $accent-border;
+$remove-hover-color: $accent-ink;
+
+:host {
+    display: block;
+}
+
+.container {
+    box-sizing: border-box;
+    position: relative;
+    min-height: 46px;
+    padding: 6px 8px;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: $surface;
+    box-shadow: none;
+    cursor: text;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+
+    &:not(.disabled):hover {
+        border-color: $hover-border;
+    }
+
+    &:not(.disabled):focus-within {
+        border-color: $accent;
+        box-shadow: 0 0 0 3px color-mix(in srgb, $accent 22%, transparent);
+    }
+
+    &.disabled {
+        background: $surface-muted;
+        cursor: not-allowed;
+
+        .text {
+            cursor: not-allowed;
+        }
+
+        .pill > .remove {
+            pointer-events: none;
+        }
+    }
+}
+
+.input-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    max-height: var(--pill-input-max-height, none);
+    overflow-y: auto;
+}
+
+.pills {
+    display: contents;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 4px 3px 10px;
+    border: 1px solid $accent-border;
+    border-radius: 999px;
+    background: $accent-soft;
+    color: $accent-ink;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    animation: pill-in 460ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes pill-in {
+    from {
+        opacity: 0;
+        transform: scale(0.7, 0.5);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pill {
+        animation: none;
+    }
+}
+
+.remove {
+    -webkit-user-select: none;
+            user-select: none;
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: $remove-color;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color $transition, color $transition;
+
+    &:hover,
+    &:focus-visible {
+        background: $remove-hover-bg;
+        color: $remove-hover-color;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}
+
+.text {
+    flex: 1;
+    min-width: 100px;
+    height: 28px;
+    padding: 3px 4px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.actions {
+    -webkit-user-select: none;
+            user-select: none;
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 4px;
+
+    button {
+        padding: 2px 6px;
+        border: none;
+        border-radius: 4px;
+        background: transparent;
+        color: $muted;
+        font: inherit;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: background-color $transition, color $transition;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            background: $accent-soft;
+            color: $accent-ink;
+        }
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+    }
+}
+
+.suggestions {
+    @include suggestion-list;
+}

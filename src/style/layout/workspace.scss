@@ -1,0 +1,381 @@
+@use "../base/tokens" as *;
+
+$mobile: 860px;
+$gutter: 4px;
+
+#workspace {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+
+    &.split {
+        margin: $gutter;
+    }
+}
+
+.pane {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.pane-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.35rem clamp(1rem, 2.5vw, 2.25rem) 0.9rem;
+}
+
+.pane-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pane-title {
+    margin: 0;
+    color: $text;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.pane-description {
+    margin: 0.25rem 0 0;
+    max-width: 75ch;
+    color: $muted;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.pane-picker,
+.pane-tool.pane-close {
+    display: none;
+}
+
+.pane-tools {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 2px;
+}
+
+.pane-tool {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    color: $muted;
+    cursor: pointer;
+    transition: background-color $transition, color $transition;
+
+    &:hover:not(:disabled) {
+        background: $accent-soft;
+        color: $accent-ink;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -2px;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: default;
+    }
+
+    & > span {
+        position: relative;
+        width: 0.95rem;
+        height: 0.8rem;
+    }
+
+    &.pane-split > span {
+        border: 1.5px solid currentcolor;
+        border-radius: 3px;
+
+        &::after {
+            position: absolute;
+            background: currentcolor;
+            content: "";
+        }
+    }
+
+    &.right > span::after {
+        inset: 0 auto 0 calc(50% - 0.75px);
+        width: 1.5px;
+    }
+
+    &.down > span::after {
+        inset: calc(50% - 0.75px) 0 auto;
+        height: 1.5px;
+    }
+
+    &.pane-close > span::before,
+    &.pane-close > span::after {
+        position: absolute;
+        top: calc(50% - 0.75px);
+        left: calc(50% - 0.45rem);
+        width: 0.9rem;
+        height: 1.5px;
+        border-radius: 1px;
+        background: currentcolor;
+        content: "";
+        transform: rotate(45deg);
+    }
+
+    &.pane-close > span::after {
+        transform: rotate(-45deg);
+    }
+}
+
+.pane-content {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 0 clamp(1rem, 2.5vw, 2.25rem);
+    overflow: auto;
+    container: pane / size;
+}
+
+.pane.closing {
+    z-index: -1;
+}
+
+.split > .pane {
+    border: $gutter solid transparent;
+    border-radius: $radius + $gutter;
+    background: color-mix(in srgb, $surface 45%, $background) padding-box;
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        border: 1px solid $border;
+        border-radius: $radius;
+        content: "";
+        pointer-events: none;
+        transition: border-color $transition;
+    }
+
+    &.active::after {
+        border-color: $accent;
+    }
+
+    & > .pane-header {
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.4rem 0.5rem 0.4rem 0.6rem;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .pane-heading {
+        display: none;
+    }
+
+    .pane-picker {
+        display: block;
+
+        .select-button {
+            padding: 0.35rem 0.55rem;
+            border-color: transparent;
+            background: transparent;
+
+            &:hover,
+            &[aria-expanded="true"] {
+                background: $accent-soft;
+            }
+        }
+    }
+
+    .pane-tool.pane-close {
+        display: grid;
+    }
+
+    .pane-content {
+        padding: 0.35rem 0.9rem 0;
+    }
+}
+
+.divider {
+    position: absolute;
+    z-index: 5;
+    touch-action: none;
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        border-radius: 999px;
+        background: $accent;
+        content: "";
+        opacity: 0;
+        scale: 0.5;
+        transition: opacity $transition, scale $spring;
+    }
+
+    &:hover::after,
+    &.dragging::after,
+    &:focus-visible::after {
+        opacity: 1;
+        scale: 1;
+    }
+
+    &:focus {
+        outline: none;
+    }
+
+    &.row {
+        width: 2 * $gutter;
+        margin-left: -$gutter;
+        cursor: col-resize;
+
+        &::after {
+            width: 3px;
+            height: min(4rem, 60%);
+        }
+    }
+
+    &.column {
+        height: 2 * $gutter;
+        margin-top: -$gutter;
+        cursor: row-resize;
+
+        &::after {
+            width: min(4rem, 60%);
+            height: 3px;
+        }
+    }
+}
+
+.drop-target {
+    position: absolute;
+    z-index: 6;
+    border: 2px solid $accent;
+    border-radius: $radius;
+    background: color-mix(in srgb, $accent 22%, transparent);
+    pointer-events: none;
+    transition: left $smooth, top $smooth, width $smooth, height $smooth;
+}
+
+.drag-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 70;
+    padding: 0.4rem 0.75rem;
+    border-radius: 9px;
+    background: $accent;
+    box-shadow: $shadow-md;
+    color: $on-accent;
+    font-size: 0.85rem;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.dragging-tab,
+.dragging-tab * {
+    -webkit-user-select: none !important;
+            user-select: none !important;
+    cursor: grabbing !important;
+}
+
+.layout-menu {
+    width: 17rem;
+    padding: 0.75rem;
+}
+
+.layout-presets {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+}
+
+.layout-preset {
+    padding: 0.35rem;
+    border: 0;
+    border-radius: $radius-sm;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color $transition;
+
+    &:hover {
+        background: $accent-soft;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -2px;
+    }
+}
+
+.layout-thumbnail {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+}
+
+.layout-part {
+    position: absolute;
+    border: 1.5px solid $surface;
+    border-radius: 5px;
+    background: $border-strong;
+    transition: background-color $transition, transform $spring;
+
+    .layout-preset:hover & {
+        transform: scale(0.94);
+    }
+
+    .layout-preset:hover &,
+    .layout-preset:focus-visible & {
+        border-color: $accent-soft;
+        background: $accent;
+    }
+}
+
+.layout-tip {
+    margin: 0.65rem 0.2rem 0;
+    color: $muted;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+@media (max-width: $mobile) {
+    #workspace.split {
+        margin: 0;
+    }
+
+    .pane:not(.active),
+    .divider {
+        display: none;
+    }
+
+    #workspace > .pane {
+        inset: 0 !important;
+        width: auto !important;
+        height: auto !important;
+    }
+
+    .pane-tools .pane-split {
+        display: none;
+    }
+
+    .pane-header {
+        padding-top: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drop-target {
+        transition: none;
+    }
+}

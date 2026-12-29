@@ -130,6 +130,7 @@ Parsed users with return the following data structure (note the information is m
                 {
                     "id": "0",
                     "by": "Administrator",
+                    "timestamp": "1970-01-01T00:00:00Z",
                     "expiry": "infinity",
                     "duration-l10n": "infinite",
                     "reason": "Testing",

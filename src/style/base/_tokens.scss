@@ -1,0 +1,172 @@
+$accent: var(--accent);
+$accent-hover: var(--accent-hover);
+$on-accent: var(--on-accent);
+$success: var(--success);
+$cancel: var(--cancel);
+$cancel-hover: var(--cancel-hover);
+$retry: var(--retry);
+$retry-hover: var(--retry-hover);
+$text: var(--text);
+$muted: var(--muted);
+$background: var(--background);
+$surface: var(--surface);
+$surface-muted: var(--surface-muted);
+$sidebar: var(--sidebar);
+$border: var(--border);
+$border-strong: var(--border-strong);
+$accent-border: var(--accent-border);
+$accent-soft: var(--accent-soft);
+$accent-ink: var(--accent-ink);
+$acorn: var(--acorn);
+$acorn-soft: var(--acorn-soft);
+$acorn-border: var(--acorn-border);
+$warn: var(--warn);
+$warn-soft: var(--warn-soft);
+$warn-border: var(--warn-border);
+$heat-low: var(--heat-low);
+$heat-high: var(--heat-high);
+$tooltip: var(--tooltip);
+$tooltip-text: var(--tooltip-text);
+$tooltip-line: var(--tooltip-line);
+$overlay: var(--overlay);
+
+$shadow-sm: var(--shadow-sm);
+$shadow-md: var(--shadow-md);
+$shadow-lg: var(--shadow-lg);
+
+$radius-sm: 8px;
+$radius: 14px;
+
+$transition: 200ms cubic-bezier(0.25, 0.8, 0.35, 1);
+$smooth: 420ms var(--smooth);
+$spring: 560ms var(--spring);
+
+@mixin suggestion-list {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    max-height: 220px;
+    padding: 5px;
+    border: 1px solid $border;
+    border-radius: $radius-sm;
+    background: $surface;
+    box-shadow: $shadow-md;
+    overflow-y: auto;
+
+    &[hidden] {
+        display: none;
+    }
+
+    button {
+        width: 100%;
+        padding: 8px 10px;
+        border: none;
+        border-radius: 5px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            background: $accent-soft;
+            outline: none;
+        }
+    }
+}
+
+@mixin focus-ring($radius: null) {
+    @if $radius {
+        border-radius: $radius;
+    }
+
+    outline: 2px solid $accent;
+    outline-offset: 2px;
+}
+
+@mixin segmented {
+    position: relative;
+    -webkit-user-select: none;
+            user-select: none;
+    display: inline-flex;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px;
+    overflow: auto hidden;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: $surface-muted;
+    scrollbar-width: none;
+}
+
+@mixin segment {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    padding: 0.4rem 0.85rem;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color $transition, color $transition, box-shadow $transition;
+
+    &:hover {
+        color: $text;
+    }
+
+    &[aria-pressed="true"] {
+        background: var(--segment-background, #{$surface});
+        color: $accent-ink;
+        box-shadow: var(--segment-shadow, #{$shadow-sm});
+    }
+
+    &:focus-visible {
+        outline: 2px solid $accent;
+        outline-offset: -2px;
+    }
+}
+
+@mixin dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: 1px solid $border;
+    background: $surface;
+    box-shadow: $shadow-lg;
+    color: $text;
+    opacity: 0;
+    translate: 0 8px;
+    transition: opacity 0.2s ease, translate 0.2s ease, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+
+    &::backdrop {
+        background: $overlay;
+        opacity: 0;
+        transition: opacity 0.2s ease, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+    }
+
+    &[open],
+    &[open]::backdrop {
+        opacity: 1;
+        translate: 0;
+    }
+
+    @starting-style {
+        &[open] {
+            opacity: 0;
+            translate: 0 8px;
+        }
+
+        &[open]::backdrop {
+            opacity: 0;
+        }
+    }
+}

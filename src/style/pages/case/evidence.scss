@@ -1,0 +1,148 @@
+@use "../../base/tokens" as *;
+
+.evidence-page {
+    display: grid;
+    gap: 0.9rem;
+    padding: 0.15rem 0 3rem;
+}
+
+.evidence-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+
+    & > .report-note {
+        flex: 1 1 14rem;
+        margin: 0;
+    }
+
+    & > .report-action {
+        padding: 0.5rem 0.9rem;
+        font-size: 0.82rem;
+    }
+}
+
+.evidence-items {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+    align-content: start;
+    gap: 0.7rem;
+}
+
+.evidence-item {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.8rem 1rem 0.9rem;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    box-shadow: $shadow-sm;
+
+    &.finding {
+        border-color: $acorn-border;
+        background: $acorn-soft;
+    }
+}
+
+.evidence-item-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.evidence-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.9rem;
+    min-width: 0;
+    padding-top: 0.2rem;
+    font-size: 0.82rem;
+}
+
+.evidence-item-text {
+    min-width: 0;
+    padding-top: 0.15rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.evidence-item-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.6rem;
+}
+
+.evidence-item-title {
+    color: $text;
+    font-size: 0.98rem;
+    font-weight: 650;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.evidence-item-comment {
+    margin: 0;
+    color: $muted;
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+.evidence-note {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid $border;
+    border-radius: 9px;
+    background: $background;
+    color: $text;
+    font: inherit;
+    font-size: 0.86rem;
+
+    &::placeholder {
+        color: $muted;
+        opacity: 1;
+    }
+
+    &:hover {
+        border-color: $border-strong;
+    }
+
+    &:focus-visible {
+        border-color: $accent;
+        outline: 2px solid $accent;
+        outline-offset: 0;
+    }
+}
+
+.evidence-empty {
+    display: grid;
+    align-content: center;
+    min-height: calc(100cqh - 5.5rem);
+    gap: 0.4rem;
+    padding: 3rem 1.5rem;
+    border: 1px dashed $border-strong;
+    border-radius: $radius;
+    color: $muted;
+    text-align: center;
+
+    & > strong {
+        color: $text;
+        font-size: 1.05rem;
+    }
+
+    & > p {
+        max-width: 48ch;
+        margin: 0 auto;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+}

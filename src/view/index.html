@@ -3,41 +3,48 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>acorns</title>
+        <title data-brand>acorns</title>
 
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
         <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content="#789b73" />
+        <meta name="theme-color" content="#5f8159" />
         <meta name="msapplication-config" content="/browserconfig.xml" />
         <meta name="msapplication-TileColor" content="#789b73" />
         <meta name="application-name" content="Acorns" />
         <meta name="apple-mobile-web-app-title" content="Acorns" />
 
-        <!-- Font Awesome Version 7.3.1 -->
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-Rl9V6K6zGubt3V0LpC6P0fEaN7kH8w19MszNre8A6JcO40eYc1B0bCgX05mK6zGvLt..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-        <link rel="stylesheet" href="/css/main.css" />
-        <link rel="stylesheet" href="/css/content.css" />
-        <link rel="stylesheet" href="/css/input-screen.css" />
+        <link rel="stylesheet" href="/css/base/theme.css" />
+        <link rel="stylesheet" href="/css/base/main.css" />
+        <link rel="stylesheet" href="/css/layout/content.css" />
+        <link rel="stylesheet" href="/css/layout/input-screen.css" />
 
-        <link rel="stylesheet" href="/css/elements/legend.css" />
-        <link rel="stylesheet" href="/css/elements/auth-popup.css" />
-        <link rel="stylesheet" href="/css/elements/import-popup.css" />
-        <link rel="stylesheet" href="/css/elements/pill-input.css" />
+        <link rel="stylesheet" href="/css/elements/report/accounts.css" />
+        <link rel="stylesheet" href="/css/elements/popups/auth-popup.css" />
+        <link rel="stylesheet" href="/css/elements/popups/import-popup.css" />
+        <link rel="stylesheet" href="/css/elements/controls/pill-input.css" />
 
-        <link rel="stylesheet" href="/css/pages/timecards.css" />
-        <link rel="stylesheet" href="/css/pages/calendar.css" />
-        <link rel="stylesheet" href="/css/pages/timeline.css" />
-        <link rel="stylesheet" href="/css/pages/links.css" />
-        <link rel="stylesheet" href="/css/elements/skeleton.css" />
+        <link rel="stylesheet" href="/css/pages/activity/timecards.css" />
+        <link rel="stylesheet" href="/css/pages/activity/calendar.css" />
+        <link rel="stylesheet" href="/css/pages/activity/timeline.css" />
+        <link rel="stylesheet" href="/css/pages/content/links.css" />
+        <link rel="stylesheet" href="/css/elements/report/report.css" />
+        <link rel="stylesheet" href="/css/pages/summary/compare.css" />
+        <link rel="stylesheet" href="/css/pages/case/evidence.css" />
+        <link rel="stylesheet" href="/css/pages/case/draft.css" />
+        <link rel="stylesheet" href="/css/elements/controls/select.css" />
+        <link rel="stylesheet" href="/css/layout/workspace.css" />
+        <link rel="stylesheet" href="/css/elements/report/skeleton.css" />
 
+        <script src="/script/elements/sidebar/theme.js"></script>
         <script src="/vendor/chart.js"></script>
-        <script src="/script/elements/pill-input.js"></script>
-        <script type="module" src="/script/elements/help-tooltip.js"></script>
-        <script type="module" src="/script/elements/share.js"></script>
+        <script type="module" src="/script/elements/controls/pill-input.js"></script>
+        <script type="module" src="/script/elements/start/help-tooltip.js"></script>
+        <script type="module" src="/script/elements/sidebar/share.js"></script>
 
         <script type="module" src="/script/main.js"></script>
     </head>
@@ -51,22 +58,20 @@
                     <span class="skeleton-input"></span>
                     <span class="skeleton-button"></span>
                 </div>
-                <p id="app-loading-message">Loading Acorns…</p>
+                <p id="app-loading-message" data-brand>Loading Acorns…</p>
                 <div id="app-loading-error" role="alert" hidden>
-                    <p>Acorns could not finish loading.</p>
+                    <p data-brand>Acorns could not finish loading.</p>
                     <button type="button" id="app-loading-reload">Reload</button>
                 </div>
             </div>
         </div>
 
-        <div id="auth-popup-blocker" class="hidden"></div>
-        <div id="auth-popup" class="hidden">
+        <dialog id="auth-popup">
             <p>A new tab has been opened for authentication.</p>
-            <p>If you the tab did not open, open this <a id="auth-popup-link" target="_blank">link</a> manually.</p>
-        </div>
+            <p>If the tab did not open, open this <a id="auth-popup-link" target="_blank">link</a> manually.</p>
+        </dialog>
 
-        <div id="import-popup-blocker" class="hidden"></div>
-        <div id="import-popup" class="hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <dialog id="import-popup" aria-labelledby="import-title">
             <div class="import-header">
                 <h2 id="import-title">Import from SPI</h2>
                 <button type="button" id="import-close" aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
@@ -87,9 +92,13 @@
             </div>
 
             <div id="import-status" role="status" aria-live="polite"></div>
-        </div>
+        </dialog>
 
         <div id="input-screen-wrap">
+            <header id="input-screen-intro">
+                <img data-logo src="/icons/icon-192.png" alt="" width="52" height="52">
+                <h1 data-brand>acorns</h1>
+            </header>
             <div id="input-screen">
                 <div class="field-heading">
                     <span>Users</span>
@@ -113,7 +122,7 @@
                 </div>
                 <pill-input id="project-pill-input" pill-input-default="*" pill-input-delimiters=",|"></pill-input>
 
-                <button type="button" id="input-screen-submit" class="disabled">Submit</button>
+                <button type="button" id="input-screen-submit" class="disabled">Look up accounts</button>
                 <div id="input-screen-actions" class="hidden">
                     <button type="button" id="input-screen-retry" class="hidden">Retry</button>
                     <button type="button" id="input-screen-cancel">Cancel</button>
@@ -123,27 +132,56 @@
                     <path pathLength="1"></path>
                     <path pathLength="1"></path>
                 </svg>
+                <span id="input-screen-status" class="hidden"></span>
             </div>
 
-            <span id="input-screen-status" class="hidden"></span>
+            <section id="saved-reports" aria-labelledby="saved-title" hidden>
+                <div class="saved-header"><h2 id="saved-title">Saved reports</h2></div>
+                <ul class="saved-list"></ul>
+            </section>
+
             <span id="credits">Designed by <a rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/User:LuniZunie" target="_blank">LuniZunie</a> and <a rel="noopener noreferrer" href="https://meta.wikimedia.org/wiki/User:Vermont" target="_blank">Vermont</a>. Logo by <a rel="noopener noreferrer" href="https://en.wikipedia.org/wiki/User:Giraffer" target="_blank">Giraffer</a>.</span>
         </div>
 
-        <div id="content" class="hidden">
-            <nav id="tabs" aria-label="Result views">
-                <button type="button" class="tab-button active" data-tab="overview">Overview</button>
-                <button type="button" class="tab-button" data-tab="timecards">Timecards</button>
-                <button type="button" class="tab-button" data-tab="calendar">Calendar</button>
-                <button type="button" class="tab-button" data-tab="timeline">Timeline</button>
-                <button type="button" class="tab-button" data-tab="links">Links</button>
-            </nav>
-            <div id="tab-content">
-
-            </div>
-            <div id="share-control">
-                <button type="button" id="share-button"><i class="fas fa-share-nodes" aria-hidden="true"></i>Share</button>
-                <div id="share-copied-tooltip" role="status" aria-live="polite" aria-hidden="true">Copied!</div>
-            </div>
+        <div id="content" class="hidden" inert>
+            <aside id="sidebar">
+                <div class="sidebar-brand"><img data-logo src="/icons/icon-192.png" alt=""><span data-brand>acorns</span>
+                    <button type="button" id="layout-button" class="sidebar-action" title="Show several tabs at once" aria-label="Layout" aria-haspopup="true" aria-expanded="false"><i class="fas fa-table-columns" aria-hidden="true"></i><span>Layout</span></button>
+                    <button type="button" id="sound-button" class="sidebar-action"><i class="fas fa-volume-high" aria-hidden="true"></i></button>
+                    <button type="button" id="theme-button" class="sidebar-action"><i class="fas fa-moon" aria-hidden="true"></i><span>Dark</span></button>
+                </div>
+                <nav id="tabs" aria-label="Result views">
+                    <span class="tab-group">Summary</span>
+                    <button type="button" class="tab-button active" data-tab="overview"><i class="fas fa-house" aria-hidden="true"></i>Overview</button>
+                    <button type="button" class="tab-button" data-tab="compare"><i class="fas fa-code-compare" aria-hidden="true"></i>Compare</button>
+                    <span class="tab-group">Activity</span>
+                    <button type="button" class="tab-button" data-tab="timeline"><i class="fas fa-list-ul" aria-hidden="true"></i>Timeline</button>
+                    <button type="button" class="tab-button" data-tab="calendar"><i class="fas fa-calendar-days" aria-hidden="true"></i>Calendar</button>
+                    <button type="button" class="tab-button" data-tab="timecards"><i class="fas fa-clock" aria-hidden="true"></i>Timecards</button>
+                    <span class="tab-group">Content</span>
+                    <button type="button" class="tab-button" data-tab="interaction"><i class="fas fa-file-lines" aria-hidden="true"></i>Shared pages</button>
+                    <button type="button" class="tab-button" data-tab="links"><i class="fas fa-link" aria-hidden="true"></i>Links</button>
+                    <button type="button" class="tab-button" data-tab="summaries"><i class="fas fa-comment" aria-hidden="true"></i>Summaries</button>
+                    <button type="button" class="tab-button" data-tab="tags"><i class="fas fa-tags" aria-hidden="true"></i>Tags</button>
+                    <span class="tab-group">Status</span>
+                    <button type="button" class="tab-button" data-tab="crosswiki"><i class="fas fa-globe" aria-hidden="true"></i>Projects and blocks</button>
+                    <span class="tab-group">Case</span>
+                    <button type="button" class="tab-button" data-tab="evidence"><i class="fas fa-thumbtack" aria-hidden="true"></i>Evidence<span id="evidence-count" class="tab-badge" hidden></span></button>
+                    <button type="button" class="tab-button" data-tab="draft"><i class="fas fa-pen" aria-hidden="true"></i>Draft</button>
+                    <button type="button" class="tab-button" data-tab="notepad"><i class="fas fa-note-sticky" aria-hidden="true"></i>Notepad</button>
+                </nav>
+                <section id="accounts" aria-label="Filter accounts"></section>
+                <div id="report-age"></div>
+                <div class="sidebar-actions">
+                    <button type="button" id="accounts-toggle" class="sidebar-action" aria-controls="accounts" aria-expanded="false"><i class="fas fa-users" aria-hidden="true"></i><span>Accounts</span></button>
+                    <button type="button" id="new-search-button" class="sidebar-action" title="Change the accounts or projects"><i class="fas fa-arrow-right-from-bracket fa-flip-horizontal" aria-hidden="true"></i><span>Exit</span></button>
+                    <div id="share-control">
+                        <button type="button" id="share-button" class="sidebar-action" title="Copy a link to this view"><i class="fas fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>
+                        <div id="share-copied-tooltip" role="status" aria-live="polite" aria-hidden="true">Link copied</div>
+                    </div>
+                </div>
+            </aside>
+            <main id="workspace"></main>
         </div>
     </body>
 </html>

@@ -1,129 +1,189 @@
-import { $, $$, $Text } from "../helpers/DOM.js";
+import { $, $$, $text } from "../helpers/dom/dom.js";
 
-import { ReleaseResults } from "../helpers/object-url-store.js";
-import { ClearPreloads, Release } from "../helpers/preload.js";
-import { CreateTabSkeleton } from "../helpers/skeleton.js";
+import { createWorkspace } from "./workspace/workspace.js";
 
-import { RenderTimecards, PreloadTimecards } from "../pages/timecards.js";
-import { RenderCalendar, PreloadCalendar } from "../pages/calendar.js";
-import { RenderTimeline, PreloadTimeline } from "../pages/timeline.js";
-import { RenderLinks, PreloadLinks } from "../pages/links.js";
+import { animate, enter, jelly } from "../helpers/dom/motion.js";
+import { jellyThumb } from "../elements/controls/jelly.js";
+
+import { releaseResults } from "../helpers/storage/object-url-store.js";
+import { hidden } from "../helpers/report/accounts.js";
+import { clearPreloads, release } from "../helpers/storage/preload.js";
+import { openDraft } from "../helpers/state/draft.js";
+import { getState } from "../helpers/state/history.js";
+import { getEvidence, openEvidence } from "../helpers/state/evidence.js";
+import { createTabSkeleton } from "../helpers/dom/skeleton.js";
+
+import { renderAccounts } from "../elements/report/accounts.js";
+import { renderReportAge } from "../elements/report/report-age.js";
+import { refreshPins } from "../elements/report/pin.js";
+
+import { renderOverview, preloadOverview } from "../pages/summary/overview.js";
+import { renderCompare } from "../pages/summary/compare.js";
+import { renderEvidence } from "../pages/case/evidence.js";
+import { renderDraft } from "../pages/case/draft.js";
+import { renderNotepad } from "../pages/case/notepad.js";
+import { renderTimecards, preloadTimecards } from "../pages/activity/timecards.js";
+import { renderCalendar } from "../pages/activity/calendar/calendar.js";
+import { preloadCalendar } from "../pages/activity/calendar/data.js";
+import { renderTimeline } from "../pages/activity/timeline/timeline.js";
+import { preloadTimeline } from "../pages/activity/timeline/data.js";
+import { renderLinks } from "../pages/content/links/links.js";
+import { preloadLinks } from "../pages/content/links/data.js";
+import { renderInteraction, preloadInteraction } from "../pages/content/interaction.js";
+import { renderCrossWiki } from "../pages/status/cross-wiki.js";
+import { renderTags, preloadTags } from "../pages/content/tags.js";
+import { renderSummaries, preloadSummaries } from "../pages/content/summaries.js";
 
 const preloaders = {
-    timecards: PreloadTimecards,
-    calendar: PreloadCalendar,
-    timeline: PreloadTimeline,
-    links: PreloadLinks
+    overview: preloadOverview,
+    compare: preloadOverview,
+    timecards: preloadTimecards,
+    calendar: preloadCalendar,
+    timeline: preloadTimeline,
+    links: preloadLinks,
+    interaction: preloadInteraction,
+    tags: preloadTags,
+    summaries: preloadSummaries
 };
 
-export const PreloadTab = (function(tab) {
-    if (!self.results || $("#tabs > .tab-button.active")?.dataset.tab === tab) return;
-    preloaders[tab]?.(self.results).catch(error => console.warn(`Failed to preload tab "${tab}"`, error));
+const preloadTab = (function (tab) {
+    if (!self.results || workspace.panes().some(({ view }) => view.tab === tab)) return;
+    preloaders[tab]?.(self.results).catch(err => console.warn(`Failed to preload tab "${tab}"`, err));
 });
-export const CancelPreload = (function(tab) { Release(tab); });
 
-// Hovering (or focusing) a tab usually means it is about to be opened, so warm its data after a short intent delay.
 const HOVER_INTENT_DELAY = 100;
 {
     const $tabs = $("#tabs");
-    const tabOf = ($el) => $el instanceof Element ? $el.closest(".tab-button")?.dataset.tab : undefined;
+    const tabOf = $el => $el instanceof Element ? $el.closest(".tab-button")?.dataset.tab : undefined;
 
     let intentTimer;
-    const start = (tab, delay) => {
+    const start = (function (tab, delay) {
         clearTimeout(intentTimer);
         if (!tab) return;
-        if (delay) intentTimer = setTimeout(() => PreloadTab(tab), delay);
-        else PreloadTab(tab);
-    };
-    const stop = (tab, e) => {
-        if (!tab || tabOf(e.relatedTarget) === tab) return;
+        if (delay) intentTimer = setTimeout(() => preloadTab(tab), delay);
+        else preloadTab(tab);
+    });
+    const stop = (function (tab, evt) {
+        if (!tab || tabOf(evt.relatedTarget) === tab) return;
         clearTimeout(intentTimer);
-        CancelPreload(tab);
-    };
+        release(tab);
+    });
 
-    $tabs.addEventListener("pointerover", e => e.pointerType === "touch" ? 0 : start(tabOf(e.target), HOVER_INTENT_DELAY));
-    $tabs.addEventListener("pointerout", e => stop(tabOf(e.target), e));
-    $tabs.addEventListener("pointerdown", e => start(tabOf(e.target), 0));
-    $tabs.addEventListener("focusin", e => start(tabOf(e.target), HOVER_INTENT_DELAY));
-    $tabs.addEventListener("focusout", e => stop(tabOf(e.target), e));
+    $tabs.addEventListener("pointerover", evt => { if (evt.pointerType !== "touch") start(tabOf(evt.target), HOVER_INTENT_DELAY); });
+    $tabs.addEventListener("pointerout", evt => stop(tabOf(evt.target), evt));
+    $tabs.addEventListener("pointerdown", evt => start(tabOf(evt.target), 0));
+    $tabs.addEventListener("focusin", evt => start(tabOf(evt.target), HOVER_INTENT_DELAY));
+    $tabs.addEventListener("focusout", evt => stop(tabOf(evt.target), evt));
 }
 
-let loadId = 0;
-const LoadTabContent = (function(tab) {
-    const id = ++loadId;
-    const $content = $("#tab-content");
-    $content.scrollTop = 0;
+const tabs = {
+    overview: { render: renderOverview, group: "Summary", label: "Overview", title: "Overview" },
+    compare: { render: renderCompare, group: "Summary", label: "Compare", title: "Compare" },
+    timeline: { render: renderTimeline, group: "Activity", label: "Timeline", title: "Timeline" },
+    calendar: { render: renderCalendar, group: "Activity", label: "Calendar", title: "Calendar" },
+    timecards: { render: renderTimecards, group: "Activity", label: "Timecards", title: "Timecards" },
+    interaction: { render: renderInteraction, group: "Content", label: "Shared pages", title: "Shared pages" },
+    links: { render: renderLinks, group: "Content", label: "Links", title: "Links" },
+    summaries: { render: renderSummaries, group: "Content", label: "Summaries", title: "Edit summaries" },
+    tags: { render: renderTags, group: "Content", label: "Tags", title: "Tags" },
+    crosswiki: { render: renderCrossWiki, group: "Status", label: "Projects and blocks", title: "Projects and blocks" },
+    evidence: { render: renderEvidence, group: "Case", label: "Evidence", title: "Evidence" },
+    draft: { render: renderDraft, group: "Case", label: "Draft", title: "Draft" },
+    notepad: { render: renderNotepad, group: "Case", label: "Notepad", title: "Notepad" }
+};
 
-    const content = (state => {
-        switch (tab) {
-            case "overview": {
+const SKELETON_DELAY = 120;
 
-            } break;
-            case "timecards": {
-                return RenderTimecards($content, self.results);
-            } break;
-            case "calendar": {
-                return RenderCalendar($content, self.results, state.data);
-            } break;
-            case "timeline": {
-                return RenderTimeline($content, self.results, state.data);
-            } break;
-            case "links": {
-                return RenderLinks($content, self.results, state.data);
-            } break;
-            default: {
-                console.error(`Tab "${tab}" has no content to load`);
-                return $Text("Internal error");
-            } break;
-        }
-    })(history.state ?? { });
+const renderPane = (async function (pane, refresh) {
+    const { $content, view } = pane, { tab } = view, id = pane.loadId = (pane.loadId ?? 0) + 1;
+    const isCurrent = (() => id === pane.loadId && !pane.closed);
+    const top = refresh ? $content.scrollTop : 0;
 
-    // Pages read edits back from object URLs, so they render asynchronously.
+    let skeletonTimer;
+    const show = (function ($page) {
+        clearTimeout(skeletonTimer);
+        if (!refresh) $content.scrollTop = 0;
+        $content.replaceChildren($page ?? $text(""));
+        if (refresh) animate($page, { opacity: [ 0.45, 1 ] }, { duration: 260, easing: "ease-out" });
+        else enter($page, $content);
+        if (refresh && tab !== "timeline")
+            requestAnimationFrame(() => { if (isCurrent()) $content.scrollTop = top; });
+    });
+
+    const content = tabs[tab].render($content, self.results, view.data);
+
     if (content instanceof Promise) {
-        const $skeleton = CreateTabSkeleton(tab, { accounts: self.results?.length, state: history.state?.data });
-        if ($skeleton) $content.replaceChildren($skeleton);
-        content.then(
-            $page => { if (id === loadId) $content.replaceChildren($page ?? $Text("")); },
-            error => {
-                console.error(`Failed to render tab "${tab}"`, error);
-                if (id === loadId) $content.replaceChildren($Text("Internal error"));
-            }
-        );
-    } else $content.replaceChildren(content ?? $Text(""));
+        if (!refresh) skeletonTimer = setTimeout(() => {
+            const $skeleton = isCurrent() && createTabSkeleton(tab, { accounts: self.results?.length - hidden.size, state: view.data });
+            if (!$skeleton) return;
+            $content.scrollTop = 0;
+            $content.replaceChildren($skeleton);
+        }, SKELETON_DELAY);
+        try {
+            const $page = await content;
+            if (isCurrent()) show($page);
+        } catch (err) {
+            clearTimeout(skeletonTimer);
+            if (!isCurrent()) return;
+            console.error(`Failed to render tab "${tab}"`, err);
+            $content.replaceChildren($text("Internal error"));
+        }
+    } else show(content);
 });
 
-export const LoadResults = (function(results) {
-    ClearPreloads();
-    ReleaseResults(self.results);
+const workspace = createWorkspace($("#workspace"), {
+    tabs,
+    render: renderPane,
+    onChange: tab => {
+        for (const $button of $$("#tabs > .tab-button")) {
+            const active = $button.dataset.tab === tab;
+            $button.classList.toggle("active", active);
+            if (active) {
+                $button.setAttribute("aria-current", "page");
+                $button.scrollIntoView({ block: "nearest", inline: "nearest" });
+            } else $button.removeAttribute("aria-current");
+        }
+    }
+});
+
+const refresh = (function () { if (self.results) workspace.refresh(); });
+document.addEventListener("accounts-changed", refresh);
+document.addEventListener("theme-changed", refresh);
+document.addEventListener("open-tab", evt => workspace.open(evt.detail.tab, evt.detail.data, true));
+
+for (const $button of $$("#tabs > .tab-button")) {
+    const { tab } = $button.dataset;
+    $button.addEventListener("click", () => workspace.open(tab, undefined, matchMedia("(max-width: 860px)").matches));
+    $button.addEventListener("pointerdown", evt => workspace.dragTab(evt, tab));
+}
+jellyThumb($("#tabs"), ":scope > .tab-button.active");
+$("#layout-button").addEventListener("click", evt => workspace.openLayoutMenu(evt.currentTarget));
+
+const updateEvidenceCount = (function () {
+    const { length } = getEvidence().items, $count = $("#evidence-count");
+    if ($count.textContent === String(length)) return;
+    $count.textContent = String(length);
+    $count.hidden = length === 0;
+    jelly($count, 0.25);
+});
+document.addEventListener("evidence-changed", () => {
+    updateEvidenceCount();
+    refreshPins();
+});
+
+export const loadResults = (function (results, savedAt, options) {
+    clearPreloads();
+    releaseResults(self.results);
+
+    const names = results.map(user => user.name), old = self.results?.map(user => user.name) ?? [ ];
+    if (names.length !== old.length || names.some(name => !old.includes(name))) hidden.clear();
     self.results = results;
 
-    $("#tabs").style.setProperty("--tab-count", $$("#tabs > .tab-button:not(.hidden)").length);
+    openEvidence(names);
+    openDraft(results);
+    updateEvidenceCount();
+    renderAccounts($("#accounts"), results);
+    renderReportAge(savedAt, options);
+    workspace.start(getState());
 });
-export const ChangeTab = (function(tab, instant = false, circular = false) {
-    const state = history.state ?? { };
-    if (state.tab !== tab && !String(state.data ?? "").startsWith("links:")) delete state.data;
-
-    const $tab = $(`#tabs > .tab-button:not(.hidden)[data-tab="${tab}"]`);
-    if (!$tab) {
-        delete state.tab;
-        history.replaceState(state, "");
-
-        if (circular) throw new Error("Could not find valid tab target");
-        return ChangeTab($("#tabs > .tab-button.active").dataset.tab, instant, true);
-    } else state.tab = tab;
-
-    history.replaceState(state, "");
-
-    $$("#tabs > .tab-button.active").forEach($tab => $tab.classList.remove("active"));
-    $tab.classList.add("active");
-
-    const $tabs = $("#tabs");
-    if (instant) $tabs.style.setProperty("--speed", 0);
-    $tabs.style.setProperty("--active-tab", [ ...$$("#tabs > .tab-button:not(.hidden)") ].findIndex($tab => $tab.classList.contains("active")));
-    if (instant) {
-        void($tabs.offsetHeight);
-        $tabs.style.removeProperty("--speed", 0);
-    }
-
-    LoadTabContent(tab);
-});
+export const restoreTabs = workspace.restore;
