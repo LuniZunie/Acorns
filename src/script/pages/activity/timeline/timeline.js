@@ -15,7 +15,7 @@ const HEADER_HEIGHT = 2.5, ENTRY_HEIGHT = 3.25, GAP_HEIGHT = 1.1, SKIPPED_HEIGHT
 const formatDate = (function (date) { return this.format(date); })
     .bind(new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }));
 
-export const renderTimeline = (async function ($content, data, requested) {
+export const renderTimeline = (async function ($content, data, requested, isRefresh = false) {
     const memory = getMemory($content, "timeline"), dates = await getTimeline(data), len = dates.length;
     if (len === 0) return $create("p", { className: "edit-timeline-empty", role: "status" }, "No activity to display for these users and projects.");
 
@@ -120,6 +120,7 @@ export const renderTimeline = (async function ($content, data, requested) {
         }, { ghosts: false });
     });
 
+    const remember = (function () { memory.shift = $content.scrollTop - getTop() - days[selected].offset; });
     const follow = (function () {
         const i = findAt($content.scrollTop + ANCHOR_OFFSET - getTop());
         if (i === selected) return;
@@ -132,7 +133,9 @@ export const renderTimeline = (async function ($content, data, requested) {
         clearTimeout(settling);
         settling = setTimeout(() => {
             settling = null;
-            if ($page.isConnected) follow();
+            if (!$page.isConnected) return;
+            follow();
+            remember();
         }, SETTLE_DELAY);
     });
     const goTo = (function (i) {
@@ -165,7 +168,9 @@ export const renderTimeline = (async function ($content, data, requested) {
         $nav
     ], undefined, () => {
         drawTail();
-        $content.scrollTop = getTop() + days[selected].offset;
+        const { offset, end } = days[selected];
+        $content.scrollTop = getTop() + offset + (isRefresh ? Math.min(memory.shift ?? 0, end - offset) : 0);
+        remember();
         drawDays();
         drawNavigation();
 
@@ -177,6 +182,7 @@ export const renderTimeline = (async function ($content, data, requested) {
                 drawDays();
                 if (settling === null) follow();
                 else settle();
+                remember();
             });
         }, options);
         $content.addEventListener("pane-resize", () => {

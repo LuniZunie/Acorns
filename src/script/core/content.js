@@ -81,9 +81,9 @@ const tabs = {
     compare: { render: renderCompare, group: "Summary", label: "Compare", title: "Compare" },
     timeline: { render: renderTimeline, group: "Activity", label: "Timeline", title: "Timeline" },
     calendar: { render: renderCalendar, group: "Activity", label: "Calendar", title: "Calendar" },
-    timecards: { render: renderTimecards, group: "Activity", label: "Timecards", title: "Timecards" },
+    timecards: { render: renderTimecards, hasCanvas: true, group: "Activity", label: "Timecards", title: "Timecards" },
     interaction: { render: renderInteraction, group: "Content", label: "Shared pages", title: "Shared pages" },
-    links: { render: renderLinks, group: "Content", label: "Links", title: "Links" },
+    links: { render: renderLinks, hasCanvas: true, group: "Content", label: "Links", title: "Links" },
     summaries: { render: renderSummaries, group: "Content", label: "Summaries", title: "Edit summaries" },
     tags: { render: renderTags, group: "Content", label: "Tags", title: "Tags" },
     crosswiki: { render: renderCrossWiki, group: "Status", label: "Projects and blocks", title: "Projects and blocks" },
@@ -106,11 +106,12 @@ const renderPane = (async function (pane, refresh) {
         $content.replaceChildren($page ?? $text(""));
         if (refresh) animate($page, { opacity: [ 0.45, 1 ] }, { duration: 260, easing: "ease-out" });
         else enter($page, $content);
-        if (refresh && tab !== "timeline")
-            requestAnimationFrame(() => { if (isCurrent()) $content.scrollTop = top; });
+        if (!refresh || tab === "timeline") return;
+        $content.scrollTop = top;
+        requestAnimationFrame(() => { if (isCurrent()) $content.scrollTop = top; });
     });
 
-    const content = tabs[tab].render($content, self.results, view.data);
+    const content = tabs[tab].render($content, self.results, view.data, refresh);
 
     if (content instanceof Promise) {
         if (!refresh) skeletonTimer = setTimeout(() => {
@@ -146,9 +147,8 @@ const workspace = createWorkspace($("#workspace"), {
     }
 });
 
-const refresh = (function () { if (self.results) workspace.refresh(); });
-document.addEventListener("accounts-changed", refresh);
-document.addEventListener("theme-changed", refresh);
+document.addEventListener("accounts-changed", () => { if (self.results) workspace.refresh(); });
+document.addEventListener("theme-changed", () => { if (self.results) workspace.refresh(tab => tabs[tab].hasCanvas); });
 document.addEventListener("open-tab", evt => workspace.open(evt.detail.tab, evt.detail.data, true));
 
 for (const $button of $$("#tabs > .tab-button")) {

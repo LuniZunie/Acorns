@@ -401,7 +401,7 @@ export const createWorkspace = (function ($workspace, { tabs, render, onChange }
         restore,
         openLayoutMenu,
         panes: () => getLeaves(),
-        refresh: () => { for (const pane of getLeaves()) fill(pane, true); },
+        refresh: (isWanted = () => true) => { for (const pane of getLeaves()) if (isWanted(pane.view.tab)) fill(pane, true); },
         open: (tab, data, beside = false) => open(beside && getLeaves().find(pane => pane.view.tab === tab) || active, tab, data),
         dragTab: (evt, tab) => startDrag($workspace, () => root, evt, tabs[tab].label, (pane, side) => side === "center" ? open(pane, tab) : split(pane, side, tab))
     };
