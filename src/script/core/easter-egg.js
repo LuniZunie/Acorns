@@ -1,6 +1,6 @@
 import { $$, $create } from "../helpers/dom/dom.js";
 
-const USER = "GoldRomean", CHANCE = 1 / 67;
+const USERS = new Set([ "GoldRomean", "SilverRomean", "GoldRomaen" ]), CHANCE = 1 / 67;
 const NAME = "GoldRomean", LOGO = "/icons/hippo.png";
 
 let isFound = false;
@@ -31,6 +31,6 @@ export const initEasterEgg = (async function (oauth) {
             body: new URLSearchParams({ action: "query", meta: "globaluserinfo", format: "json", formatversion: "2" })
         });
         if (!res.ok) throw new Error(`POST ${url} failed: HTTP ${res.status}`);
-        if ((await res.json()).query?.globaluserinfo?.name === USER) show();
+        if (USERS.has((await res.json()).query?.globaluserinfo?.name)) show();
     } catch (err) { console.warn("Could not check who is signed in", err); }
 });

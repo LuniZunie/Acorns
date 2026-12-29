@@ -27,7 +27,7 @@ const dayFill = (function (edits, max) {
 const eventIcon = (function (events) {
     for (const [ kind, icon ] of this)
         if (events.some(evt => evt.kind === kind))
-            return $create("i", { className: `calendar-event ${kind} fas fa-${icon}`, "aria-hidden": "true" });
+            return $create("i", { className: `calendar-event ${kind} fas fa-${events.length > 1 ? "layer-group" : icon}`, "aria-hidden": "true" });
 }).bind([
     [ "lock", "lock" ],
     [ "block", "ban" ],
